@@ -1,12 +1,23 @@
 # job-radar
 
-**Tu búsqueda laboral en piloto automático, en tu PC.** Todos los días a las 9:00 una tarea
-programada de Windows revisa ~6.000 ofertas de 103 fuentes (empresas y bolsas de empleo), descarta las que no
-son para vos, las registra sin duplicados en un CSV y te deja un reporte con la cola del día y
-postulaciones redactadas, listas para revisar.
+**Tu búsqueda laboral en piloto automático, en tu PC.** Todos los días, a la hora que elijas, una
+tarea programada de Windows revisa ~6.000 ofertas de las empresas y bolsas de empleo que vos
+definas, descarta las que no son para vos, las registra sin duplicados en un CSV y te deja un
+reporte con la cola del día y postulaciones redactadas, listas para revisar.
 
 Sin cuentas, sin login, sin servidores pagos, sin tocar LinkedIn. Python + APIs públicas + el
 Programador de tareas de Windows (o GitHub Actions si tu PC está apagada).
+
+**Todo se configura editando dos archivos de texto, sin tocar código:**
+
+| Qué | Dónde |
+| --- | --- |
+| Hora de la corrida | `instalar.ps1 -Hora 07:30` (o el cron del workflow) |
+| Empresas y portales | `fuentes.json`: agregás el nombre de la empresa en Greenhouse, Lever, Ashby o Workable, o una búsqueda en las bolsas |
+| Qué puestos sí y cuáles no | `config.json` → `filtros` (seniority, lenguajes, roles) |
+| País y región | `config.json` → `pais`, `lugar_si`, `lugar_no` |
+| Años de experiencia máximos y antigüedad del aviso | `config.json` → `filtros` |
+| Tu stack, tus proyectos, tus textos | `config.json` → `ajuste`, `agente`, `mail` |
 
 ![Corrida en la terminal](docs/capturas/01-terminal.png)
 
