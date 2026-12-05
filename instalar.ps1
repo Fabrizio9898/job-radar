@@ -1,4 +1,4 @@
-# Instala job-radar y programa la búsqueda diaria en Windows.
+﻿# Instala job-radar y programa la búsqueda diaria en Windows.
 # Uso:  powershell -ExecutionPolicy Bypass -File instalar.ps1 [-Hora 09:00] [-SinTarea]
 param(
     [string]$Hora = "09:00",
