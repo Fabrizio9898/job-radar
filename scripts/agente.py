@@ -43,6 +43,11 @@ ANOS = re.compile(r"(\d{1,2})\s*\+?\s*(?:-\s*\d{1,2}\s*)?(?:years|year|yrs|años
 ES = re.compile(r"\b(experiencia|desarrollador|requisitos|buscamos|conocimientos|empresa)\b", re.I)
 
 
+def en_idioma(valor, idioma):
+    """Un texto de la config puede ser un string o {"es": ..., "en": ...}."""
+    return valor.get(idioma) or next(iter(valor.values())) if isinstance(valor, dict) else valor
+
+
 def analizar(texto):
     """Devuelve qué pide la oferta y cómo encaja el perfil. Solo reglas, sin inventar nada."""
     texto = limpiar(texto)
@@ -64,8 +69,8 @@ def analizar(texto):
 def redactar(empresa, puesto, a):
     """Arma el texto de la postulación con lo que la oferta pide de verdad."""
     stack = ", ".join(a["hallado"][:4]) or AG["stack_defecto"]
-    proyecto = a["proyectos"][0][0] if a["proyectos"] else AG["proyecto_defecto"][a["idioma"]]
-    corto = a["proyectos"][0][1] if a["proyectos"] else AG["proyecto_defecto"][a["idioma"]]
+    proyecto = en_idioma(a["proyectos"][0][0], a["idioma"]) if a["proyectos"] else en_idioma(AG["proyecto_defecto"], a["idioma"])
+    corto = en_idioma(a["proyectos"][0][1], a["idioma"]) if a["proyectos"] else en_idioma(AG["proyecto_defecto"], a["idioma"])
     # LinkedIn corta la nota de invitación a 200 caracteres: el mensaje tiene que entrar ahí.
     breve = puesto if len(puesto) <= 32 else puesto[:30].rstrip(" -(") + "…"
     idioma = a["idioma"]
@@ -201,6 +206,9 @@ def autocomprobacion():
     pitch, mensaje = redactar("Acme", "Backend Developer", a)
     assert "Acme" in pitch, (pitch, mensaje)
     assert len(mensaje) <= 200, (len(mensaje), mensaje)
+    c = analizar("We are looking for a backend engineer with Node.js and a real-time API.")
+    pitch_en, mensaje_en = redactar("Acme", "Backend Engineer", c)
+    assert c["idioma"] == "en" and not re.search(r"\b(una|mi|un)\b", pitch_en + mensaje_en), (pitch_en, mensaje_en)
     _, largo = redactar("Empresa con un nombre bastante largo SA", "Full Stack Developer Sr", b)
     assert len(largo) <= 200, (len(largo), largo)
     print("ok")

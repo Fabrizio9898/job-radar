@@ -111,10 +111,14 @@ def desde_ashby(slug, fallos):
 def desde_workable(slug, fallos):
     datos = json_de(f"https://apply.workable.com/api/v1/widget/accounts/{slug}?details=true", f"workable/{slug}", fallos)
     for j in (datos or {}).get("jobs", []):
-        lugares = " ".join(f"{l.get('city', '')} {l.get('country', '')}" for l in j.get("locations") or [])
+        partes = [j.get("city"), j.get("country")]
+        for l in j.get("locations") or []:
+            partes += [l.get("city"), l.get("country")]
+        # Workable repite el país y a veces manda null: sin "None" y sin repetidos.
+        ubicacion = " ".join(dict.fromkeys(p for p in partes if p))
         yield dict(
             fuente="Workable", empresa=(datos or {}).get("name") or slug, puesto=j.get("title", ""),
-            ubicacion=f"{j.get('city', '')} {j.get('country', '')} {lugares}".strip(),
+            ubicacion=ubicacion,
             url=j.get("url") or j.get("shortlink") or "", fecha=(j.get("published_on") or j.get("created_at") or "")[:10],
             texto=limpiar(j.get("description")),
         )

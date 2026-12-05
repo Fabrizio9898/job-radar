@@ -1,25 +1,46 @@
 # job-radar
 
 **Tu búsqueda laboral en piloto automático, en tu PC.** Todos los días a las 9:00 una tarea
-programada de Windows revisa ~6.000 ofertas de ~90 empresas y bolsas de empleo, descarta las que no
+programada de Windows revisa ~6.000 ofertas de 103 fuentes (empresas y bolsas de empleo), descarta las que no
 son para vos, las registra sin duplicados en un CSV y te deja un reporte con la cola del día y
 postulaciones redactadas, listas para revisar.
 
 Sin cuentas, sin login, sin servidores pagos, sin tocar LinkedIn. Python + APIs públicas + el
 Programador de tareas de Windows (o GitHub Actions si tu PC está apagada).
 
-```
-greenhouse        gitlab                           231 ofertas | pasan 0
-lever             toptal                            24 ofertas | pasan 0
-ashby             supabase                          83 ofertas | pasan 14
-getonbrd          react                              6 ofertas | pasan 1
-...
-Revisadas: 6051 | candidatas: 173 | filtradas: {'puesto': 3053, 'seniority o stack': 1552,
-  'ubicacion': 749, 'antigua': 408, 'pide mas anos': 36, 'ya registrada': 80}
-Registradas nuevas: 173
-Enviadas: 0 | con email: 1 | sin email: 172
-Reporte: postulaciones\diario-2026-12-05.md
-```
+![Corrida en la terminal](docs/capturas/01-terminal.png)
+
+## En números
+
+Medido en una notebook con Windows 11, corrida completa con la config de ejemplo:
+
+| | |
+| --- | --- |
+| Ofertas revisadas por corrida | **6.051** de 103 fuentes |
+| Candidatas en la primera corrida | 173 (39 con ajuste alto) |
+| Segunda corrida | 0 nuevas: 253 reconocidas como ya registradas |
+| Duración | **4 min 15 s** (incluye 1 s de pausa entre pedidos) |
+| RAM pico | **26 MB** |
+| Código | **916 líneas** de Python en 5 archivos |
+| Dependencias | **1** (`scrapling`); el resto es la biblioteca estándar |
+| Repo | 17 archivos de código y config, 69 KB |
+| LLM / API key | **Ninguna**. Costo: $0 |
+
+### ¿Y career-ops o ai-job-search?
+
+Son excelentes, pero resuelven otra parte del problema. Los dos corren *dentro* de un agente de IA
+(Claude Code, Codex...) y se usan de forma interactiva: abrís la sesión y le pedís que busque, evalúe
+o arme el CV. job-radar es la capa de abajo: un proceso desatendido, sin LLM, que corre solo todos
+los días y te deja la cola lista. Se pueden combinar: job-radar llena `ofertas.csv` y usás tu agente
+favorito sobre esa lista.
+
+| | job-radar | career-ops | ai-job-search |
+| --- | --- | --- | --- |
+| Corre solo todos los días | ✅ Tarea de Windows / Actions | A mano (se puede automatizar) | A mano |
+| Necesita IA | ❌ No | ✅ Un CLI de IA | ✅ Claude Pro/Max o API |
+| Stack | Python + 1 dependencia | Node.js (+ Playwright, Go opcional) | Claude Code + Python + Bun + LaTeX |
+| Fuentes | APIs públicas de ATS + 5 bolsas | Escáner de portales (180+ empresas) | Skills de portales de la comunidad |
+| CV a medida / prep. de entrevista | ❌ | ✅ | ✅ |
 
 ---
 
@@ -179,6 +200,12 @@ medio y nunca más de `--max` por día. Recomendado: dejarlo apagado y revisar l
 .venv\Scripts\python scripts\ofertas.py add url=... empresa=... puesto=... ajuste=alto
 .venv\Scripts\python scripts\ofertas.py validate
 ```
+
+| Reporte del día | Postulación redactada por el agente |
+| --- | --- |
+| ![Reporte](docs/capturas/02-reporte.png) | ![Agente](docs/capturas/04-agente.png) |
+
+![ofertas.csv](docs/capturas/05-ofertas-csv.png)
 
 ### Qué queda en disco
 

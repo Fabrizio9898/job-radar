@@ -49,9 +49,15 @@
       ["Kubernetes", "kubernetes|\\bk8s\\b"]
     ],
     "proyectos": [
-      ["Mi API en producción (NestJS + Postgres)", "nestjs|node|backend|api", "una API en producción"],
-      ["Mi app en tiempo real (Socket.IO + Redis)", "real[ -]?time|tiempo real|socket|redis", "una app en tiempo real"],
-      ["Mi proyecto con IA (RAG + LLM)", "\\brag\\b|llm|openai|\\bai\\b", "un proyecto con IA"]
+      [{"es": "mi API en producción (NestJS + Postgres)", "en": "my production API (NestJS + Postgres)"},
+       "nestjs|node|backend|api",
+       {"es": "una API en producción", "en": "a production API"}],
+      [{"es": "mi app en tiempo real (Socket.IO + Redis)", "en": "my real-time app (Socket.IO + Redis)"},
+       "real[ -]?time|tiempo real|socket|redis",
+       {"es": "una app en tiempo real", "en": "a real-time app"}],
+      [{"es": "mi proyecto con IA (RAG + LLM)", "en": "my AI project (RAG + LLM)"},
+       "\\brag\\b|llm|openai|\\bai\\b",
+       {"es": "un proyecto con IA", "en": "an AI project"}]
     ],
     "stack_defecto": "Node.js y React",
     "proyecto_defecto": {"es": "mis proyectos personales", "en": "my personal projects"},

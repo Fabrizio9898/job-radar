@@ -4,3 +4,6 @@ __pycache__/
 *.tmp
 candidatos.json
 cv/*.pdf
+.tmp-capturas/
+ofertas.csv
+postulaciones/
