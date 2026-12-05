@@ -1,0 +1,70 @@
+{
+  "perfil": {
+    "nombre": "Tu Nombre",
+    "nombre_corto": "Tu",
+    "titulo": "full stack dev (Node, React)",
+    "email": "tu@email.com",
+    "portfolio": "https://tu-portfolio.dev",
+    "github": "https://github.com/tu-usuario"
+  },
+
+  "cv": {
+    "es": "cv/CV_ES.pdf",
+    "en": "cv/CV_EN.pdf"
+  },
+
+  "pais": "Argentina",
+
+  "filtros": {
+    "puesto_si": "develop|engineer|programmer|desarroll|full.?stack|front.?end|back.?end|software|react|node",
+    "puesto_no": "\\b(senior|sr\\.?|staff|principal|lead|manager|director|head|architect|vp|chief)\\b|\\bqa\\b|sales|marketing|recruit|\\b(java|\\.net|c#|php|ruby|golang|angular|android|ios)\\b",
+    "lugar_si": "argentin|buenos aires|latam|latin america|latinoam|south america|americas\\b",
+    "lugar_global": "\\b(worldwide|anywhere|global)\\b",
+    "lugar_no": "\\b(us only|usa only|united states only|emea only|apac only|europe only)\\b",
+    "anos_maximos": 5,
+    "antiguedad_maxima_dias": 60,
+    "getonbrd_seniority_max": 3,
+    "rocketship_lugares": ["argentina", "latin-america"]
+  },
+
+  "ajuste": {
+    "stack": "react|next\\.?js|node\\.?js|typescript|javascript|nestjs|express|postgres|sql|docker|aws|tailwind",
+    "alto_desde": 4,
+    "medio_desde": 2
+  },
+
+  "agente": {
+    "stack": [
+      ["Node.js", "node(?:\\.?js)?\\b"],
+      ["TypeScript", "typescript"],
+      ["React", "\\breact\\b(?! native)"],
+      ["Next.js", "next(?:\\.?js)?\\b"],
+      ["PostgreSQL", "postgres(?:ql)?"],
+      ["Docker", "\\bdocker\\b"]
+    ],
+    "brecha": [
+      ["Angular", "angular"],
+      ["PHP", "\\bphp\\b"],
+      ["Java", "\\bjava\\b(?!script)"],
+      ["Kubernetes", "kubernetes|\\bk8s\\b"]
+    ],
+    "proyectos": [
+      ["Mi API en producción (NestJS + Postgres)", "nestjs|node|backend|api", "una API en producción"],
+      ["Mi app en tiempo real (Socket.IO + Redis)", "real[ -]?time|tiempo real|socket|redis", "una app en tiempo real"],
+      ["Mi proyecto con IA (RAG + LLM)", "\\brag\\b|llm|openai|\\bai\\b", "un proyecto con IA"]
+    ],
+    "stack_defecto": "Node.js y React",
+    "proyecto_defecto": {"es": "mis proyectos personales", "en": "my personal projects"},
+    "pitch_es": "Me interesa el puesto de {puesto} en {empresa}. Trabajo con {stack}, y lo que más se parece a lo que piden es {proyecto}. Busco un equipo donde pueda aportar desde el primer día y seguir creciendo.",
+    "pitch_en": "I'd like to apply for the {puesto} role at {empresa}. My day-to-day stack is {stack}, and the closest thing I've built to what you describe is {proyecto}. I'm looking for a team where I can contribute from day one and keep growing.",
+    "mensaje_es": "Hola, soy {nombre_corto}, {titulo}. Me interesa {puesto} en {empresa}: armé {corto}. Portfolio: {portfolio}",
+    "mensaje_en": "Hi, I'm {nombre_corto}, {titulo}. I'm interested in {puesto} at {empresa}: I built {corto}. Portfolio: {portfolio}"
+  },
+
+  "mail": {
+    "asunto_es": "Postulación: {puesto} — {nombre}",
+    "cuerpo_es": "Hola:\n\nVi la búsqueda de {puesto} en {empresa} y me interesa postularme. Adjunto mi CV.\n\nPortfolio: {portfolio}\nGitHub: {github}\n\nQuedo a disposición.\n{nombre}\n{email}",
+    "asunto_en": "Application: {puesto} — {nombre}",
+    "cuerpo_en": "Hello,\n\nI'm applying for the {puesto} role at {empresa}. My CV is attached.\n\nPortfolio: {portfolio}\nGitHub: {github}\n\nBest regards,\n{nombre}\n{email}"
+  }
+}

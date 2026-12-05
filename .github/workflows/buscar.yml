@@ -1,0 +1,48 @@
+name: Busqueda diaria
+
+on:
+  schedule:
+    - cron: "0 12 * * *"   # 12:00 UTC = 09:00 en Argentina. Ajustá a tu zona.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: busqueda-diaria
+  cancel-in-progress: false
+
+jobs:
+  buscar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: America/Argentina/Buenos_Aires
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - run: pip install -r requirements.txt
+
+      - name: Comprobar el programa
+        run: |
+          python scripts/diario.py --test
+          python scripts/agente.py --test
+
+      - name: Buscar y registrar
+        run: python scripts/diario.py --detalle
+
+      - name: Guardar resultados
+        run: |
+          git config user.name "job-radar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Sin cambios"
+          else
+            git commit -m "busqueda $(date -u +%F)"
+            git push
+          fi

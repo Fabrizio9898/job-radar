@@ -1,0 +1,220 @@
+# job-radar
+
+**Tu búsqueda laboral en piloto automático, en tu PC.** Todos los días a las 9:00 una tarea
+programada de Windows revisa ~6.000 ofertas de ~90 empresas y bolsas de empleo, descarta las que no
+son para vos, las registra sin duplicados en un CSV y te deja un reporte con la cola del día y
+postulaciones redactadas, listas para revisar.
+
+Sin cuentas, sin login, sin servidores pagos, sin tocar LinkedIn. Python + APIs públicas + el
+Programador de tareas de Windows (o GitHub Actions si tu PC está apagada).
+
+```
+greenhouse        gitlab                           231 ofertas | pasan 0
+lever             toptal                            24 ofertas | pasan 0
+ashby             supabase                          83 ofertas | pasan 14
+getonbrd          react                              6 ofertas | pasan 1
+...
+Revisadas: 6051 | candidatas: 173 | filtradas: {'puesto': 3053, 'seniority o stack': 1552,
+  'ubicacion': 749, 'antigua': 408, 'pide mas anos': 36, 'ya registrada': 80}
+Registradas nuevas: 173
+Enviadas: 0 | con email: 1 | sin email: 172
+Reporte: postulaciones\diario-2026-12-05.md
+```
+
+---
+
+## Qué hace, paso a paso
+
+```
+              09:00  Programador de tareas de Windows  (o cron de GitHub Actions)
+                                    │
+                                    ▼
+                             run-diario.bat
+                                    │
+                                    ▼
+┌──────────────────────── scripts/diario.py ─────────────────────────┐
+│                                                                    │
+│  1. scripts/buscar.py ── descarga ──▶ Greenhouse · Lever · Ashby   │
+│                                       Workable · Get on Board      │
+│                                       Himalayas · Remotive         │
+│                                       Remote OK · Remote Rocketship│
+│                                                                    │
+│  2. filtra por puesto, seniority, stack, ubicación, antigüedad     │
+│     y años pedidos (regex de config.json)                          │
+│                                                                    │
+│  3. scripts/ofertas.py ── deduplica contra ofertas.csv             │
+│     (URL normalizada sin utm/gh_src, o empresa + puesto)           │
+│                                                                    │
+│  4. puntúa el ajuste (alto/medio/bajo) contando tu stack en el aviso│
+│                                                                    │
+│  5. si el aviso trae un mail humano: arma un .eml con el CV        │
+│     adjunto en el idioma del aviso (opcional: lo envía por Gmail)  │
+│                                                                    │
+│  6. escribe postulaciones/diario-FECHA.md con toda la cola         │
+└────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+              scripts/agente.py --cola 5   (cuando vos quieras)
+      lee cada aviso, detecta qué pide, qué tenés y qué te falta, elige
+      tu proyecto más relevante y redacta el párrafo para el formulario y
+      un mensaje de ≤200 caracteres para la invitación de LinkedIn.
+```
+
+### Detalles técnicos
+
+- **Sin scraping frágil donde no hace falta.** Greenhouse, Lever, Ashby y Workable exponen las
+  ofertas de cada empresa como JSON público (`boards-api.greenhouse.io/v1/boards/{empresa}/jobs`,
+  `api.lever.co/v0/postings/{empresa}`, etc.). Agregar una empresa es agregar su slug a
+  `fuentes.json`. Solo Remote Rocketship se lee como HTML, con [Scrapling](https://github.com/D4Vinci/Scrapling).
+- **Tolerante a fallos.** Cada fuente va en su propio `try`; si un sitio bloquea o cae, se anota en
+  "Fuentes sin datos" y la corrida sigue. Pausa de 1 s entre pedidos.
+- **Filtros explicables.** Cada oferta descartada suma a un motivo (`puesto`, `seniority o stack`,
+  `ubicacion`, `antigua`, `pide mas anos`, `ya registrada`), así ves por qué no te llegó algo y
+  afinás las regex.
+- **Años pedidos.** Busca patrones como `3+ years`, `2-4 años` en el texto del aviso y descarta lo
+  que pide más de `anos_maximos`.
+- **CSV como base de datos.** `ofertas.csv` es la fuente de verdad: estado (`nueva → aplicada →
+  respondida → entrevista → oferta/rechazada/descartada`), ajuste, verificación, contacto, fechas.
+  Escritura atómica (archivo temporal + `replace`) para no corromperlo si se corta la luz.
+- **Idioma automático.** Cuenta palabras frecuentes en español e inglés para elegir el CV, el mail
+  y el texto en el idioma del aviso.
+- **Mails solo a humanos.** Ignora `no-reply@`, `privacy@`, y los mails de soporte de los propios
+  agregadores y ATS.
+- **Nada se envía por defecto.** Sin `--enviar` solo quedan borradores `.eml` (doble clic, se abren
+  en tu cliente de correo con el CV adjunto).
+- **Autocomprobación.** `diario.py --test` y `agente.py --test` validan reglas clave antes de cada
+  corrida en Actions.
+
+---
+
+## Instalación (Windows, 3 minutos)
+
+Requisitos: Python 3.11+ y Git.
+
+```powershell
+git clone https://github.com/TU-USUARIO/job-radar.git
+cd job-radar
+powershell -ExecutionPolicy Bypass -File instalar.ps1            # a las 09:00
+# powershell -ExecutionPolicy Bypass -File instalar.ps1 -Hora 08:30
+```
+
+El instalador:
+1. crea `.venv` e instala dependencias,
+2. copia `config.example.json` a `config.json`,
+3. corre la autocomprobación,
+4. registra la tarea **JobRadarDiario** en el Programador de tareas (diaria, y si la PC estaba
+   apagada a esa hora corre apenas se prende).
+
+Después:
+
+1. **Completá `config.json`** (ver abajo).
+2. **Poné tus CV** en `cv/CV_ES.pdf` y `cv/CV_EN.pdf` (o cambiá las rutas en la config).
+3. **Ajustá `fuentes.json`** con las empresas que te interesan.
+4. Probá: `.\run-diario.bat` y abrí `postulaciones\diario-FECHA.md`.
+
+> En macOS/Linux funciona igual: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`
+> y un `cron` que ejecute `.venv/bin/python scripts/diario.py`.
+
+---
+
+## Configuración
+
+### `config.json`
+
+| Clave | Qué controla |
+| --- | --- |
+| `perfil` | Nombre, mail, portfolio y GitHub que usan los mails y mensajes |
+| `cv` | Ruta del CV en español y en inglés |
+| `pais` | País para filtrar Get on Board y Himalayas |
+| `filtros.puesto_si` / `puesto_no` | Regex sobre el título: qué roles sí y cuáles no (seniority, lenguajes que no usás) |
+| `filtros.lugar_si` / `lugar_global` / `lugar_no` | Regex de ubicación: tu región, "worldwide", y exclusiones tipo "US only" |
+| `filtros.anos_maximos` | Descarta avisos que piden más años de experiencia |
+| `filtros.antiguedad_maxima_dias` | Descarta avisos viejos |
+| `ajuste.stack` | Regex de tu stack; cuántas coincidencias dan ajuste `alto` / `medio` |
+| `agente.stack` / `brecha` | Lo que sabés y lo que no, para el análisis de cada aviso |
+| `agente.proyectos` | Tus proyectos y qué palabras del aviso los vuelven relevantes |
+| `agente.pitch_*` / `mensaje_*` | Plantillas de texto (`{puesto}`, `{empresa}`, `{stack}`, `{proyecto}`, `{corto}`...) |
+| `mail` | Asunto y cuerpo de los mails, en español e inglés |
+
+### `fuentes.json`
+
+```json
+{
+  "greenhouse": ["gitlab", "vercel"],        // boards.greenhouse.io/<slug>
+  "lever":      ["toptal"],                  // jobs.lever.co/<slug>
+  "ashby":      ["supabase", "n8n"],         // jobs.ashbyhq.com/<slug>
+  "workable":   ["bairesdev"],               // apply.workable.com/<slug>
+  "getonbrd":   ["react", "node"],           // búsquedas
+  "himalayas":  ["typescript"],
+  "remotive":   ["react"],
+  "remoteok":   ["node"],
+  "remote_rocketship": ["country/argentina/jobs/fullstack-developer/"]
+}
+```
+
+El slug sale de la URL de la página de empleos de cada empresa.
+
+### Mails automáticos (opcional)
+
+Copiá `.env.example` a `.env`, poné tu Gmail y una
+[clave de aplicación](https://myaccount.google.com/apppasswords), y agregá `--enviar --max 8` a
+`run-diario.bat` (`"scripts\diario.py" --enviar --max 8`). Solo envía a ofertas con ajuste alto o
+medio y nunca más de `--max` por día. Recomendado: dejarlo apagado y revisar los borradores.
+
+---
+
+## Uso diario
+
+```powershell
+.\run-diario.bat                                   # corrida completa (lo mismo que la tarea)
+.venv\Scripts\python scripts\diario.py --sin-buscar   # rearma el reporte en 2 s
+
+.venv\Scripts\python scripts\agente.py --cola 5       # redacta las 5 mejores pendientes
+.venv\Scripts\python scripts\agente.py https://...    # una oferta puntual
+
+.venv\Scripts\python scripts\ofertas.py resumen
+.venv\Scripts\python scripts\ofertas.py list --estado nueva --ajuste alto
+.venv\Scripts\python scripts\ofertas.py set URL estado=aplicada
+.venv\Scripts\python scripts\ofertas.py set URL estado=descartada motivo_descarte="Pide 8 años"
+.venv\Scripts\python scripts\ofertas.py add url=... empresa=... puesto=... ajuste=alto
+.venv\Scripts\python scripts\ofertas.py validate
+```
+
+### Qué queda en disco
+
+| Archivo | Contenido |
+| --- | --- |
+| `ofertas.csv` | Todas las ofertas y su estado. Abrilo en Excel o Sheets |
+| `postulaciones/diario-FECHA.md` | La cola del día: enviadas, con mail para revisar, y para aplicar en el link |
+| `postulaciones/FECHA/*.eml` | Borradores de mail con el CV adjunto |
+| `postulaciones/FECHA/*.md` | Postulaciones redactadas por `agente.py` |
+| `postulaciones/historial-diario.log` | Una entrada por corrida |
+| `candidatos.json` | Salida cruda de la última búsqueda |
+
+---
+
+## Si la PC está apagada: GitHub Actions
+
+`.github/workflows/buscar.yml` corre la misma búsqueda todos los días en un runner de GitHub (gratis)
+y commitea `ofertas.csv` y el reporte del día. Activalo en la pestaña **Actions** y forzá una corrida
+con **Run workflow**.
+
+> **Usá un repo privado** para tu búsqueda real (botón *Use this template* → *Private*): el bot
+> commitea tus ofertas y tu config.
+
+Algunas bolsas (Remote OK, Himalayas, Remote Rocketship) bloquean IPs de datacenters, así que en
+Actions pueden quedar en "Fuentes sin datos". Las APIs de los ATS funcionan siempre.
+
+---
+
+## Reglas que respeta
+
+- Solo páginas y APIs públicas, sin iniciar sesión y sin evadir protecciones. Pausa entre pedidos.
+- No automatiza LinkedIn, Indeed ni Computrabajo (riesgo de baneo y contra sus términos).
+- Registra cada oferta **antes** de postular y nunca repite una.
+- No envía nada sin `--enviar`. Los textos del agente usan solo lo que pusiste en tu config:
+  no inventa experiencia.
+
+## Licencia
+
+MIT. Usalo, forkealo, mejoralo. Si conseguís laburo con esto, contalo.

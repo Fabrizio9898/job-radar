@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+"""Busca ofertas y deja candidatas para revisar. No registra ni postula nada.
+
+Uso:
+  python scripts/buscar.py [--detalle]   (--detalle: una línea por fuente)
+
+Lee fuentes.json y los filtros de config.json, consulta las APIs públicas de cada ATS y de las bolsas de empleo, y lee
+con Scrapling las páginas públicas de Remote Rocketship. Filtra por puesto, seniority, ubicación y años
+pedidos, quita lo que ya está en ofertas.csv y escribe candidatos.json.
+
+Reglas: solo páginas públicas, sin iniciar sesión, sin evadir protecciones y con pausa
+entre pedidos. Si un sitio bloquea el acceso, se informa y se sigue con el resto.
+"""
+import datetime as dt
+import html
+import json
+import logging
+import pathlib
+import re
+import sys
+import time
+from urllib.parse import quote
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from ofertas import CSV_DEFECTO, buscar_duplicado, leer  # noqa: E402
+from config import CONFIG  # noqa: E402
+
+from scrapling.fetchers import Fetcher  # noqa: E402
+
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+PAUSA = 1.0
+ANTIGUEDAD_MAXIMA_DIAS = CONFIG["filtros"]["antiguedad_maxima_dias"]
+ANOS_MAXIMOS = CONFIG["filtros"]["anos_maximos"]
+
+F = CONFIG["filtros"]
+PUESTO_SI = re.compile(F["puesto_si"], re.I)
+PUESTO_NO = re.compile(F["puesto_no"], re.I)
+LUGAR_SI = re.compile(F["lugar_si"], re.I)
+LUGAR_GLOBAL = re.compile(F["lugar_global"], re.I)
+LUGAR_NO = re.compile(F["lugar_no"], re.I)
+PAIS = CONFIG.get("pais", "")
+ROCKETSHIP_LUGARES = "|".join(map(re.escape, F.get("rocketship_lugares", []))) or "x^"
+ANOS = re.compile(r"(\d{1,2})\s*\+?\s*(?:-\s*\d{1,2}\s*)?(?:years|year|yrs|años|anos)\b", re.I)
+EMAIL = re.compile(r"[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}", re.I)
+SIN_ETIQUETAS = re.compile(r"<[^>]+>")
+
+
+def limpiar(texto):
+    return re.sub(r"\s+", " ", SIN_ETIQUETAS.sub(" ", html.unescape(html.unescape(texto or "")))).strip()
+
+
+def obtener(url):
+    """Devuelve la respuesta, o None si falla. Nunca interrumpe la búsqueda completa."""
+    time.sleep(PAUSA)
+    try:
+        respuesta = Fetcher.get(url, timeout=30)
+    except Exception as error:
+        print(f"  ERROR {url}: {type(error).__name__}")
+        return None
+    return respuesta
+
+
+def json_de(url, etiqueta, fallos):
+    respuesta = obtener(url)
+    if respuesta is None or respuesta.status != 200:
+        fallos.append(f"{etiqueta} ({getattr(respuesta, 'status', 'error')})")
+        return None
+    try:
+        return json.loads(respuesta.body)
+    except ValueError:
+        fallos.append(f"{etiqueta} (respuesta no JSON)")
+        return None
+
+
+def desde_greenhouse(slug, fallos):
+    datos = json_de(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true", f"greenhouse/{slug}", fallos)
+    for j in (datos or {}).get("jobs", []):
+        yield dict(
+            fuente="Greenhouse", empresa=j.get("company_name") or slug, puesto=j.get("title", ""),
+            ubicacion=(j.get("location") or {}).get("name", ""), url=j.get("absolute_url", ""),
+            fecha=(j.get("first_published") or j.get("updated_at") or "")[:10], texto=limpiar(j.get("content")),
+        )
+
+
+def desde_lever(slug, fallos):
+    datos = json_de(f"https://api.lever.co/v0/postings/{slug}?mode=json", f"lever/{slug}", fallos)
+    for j in datos or []:
+        categorias = j.get("categories") or {}
+        creada = j.get("createdAt")
+        listas = " ".join(f"{l.get('text', '')} {l.get('content', '')}" for l in j.get("lists") or [])
+        yield dict(
+            fuente="Lever", empresa=slug, puesto=j.get("text", ""),
+            ubicacion=" ".join(filter(None, [categorias.get("location", ""), " ".join(categorias.get("allLocations") or []), j.get("workplaceType", "")])),
+            url=j.get("hostedUrl", ""),
+            fecha=dt.datetime.fromtimestamp(creada / 1000, dt.timezone.utc).date().isoformat() if creada else "",
+            texto=limpiar(f"{j.get('descriptionPlain', '')} {listas}"),
+        )
+
+
+def desde_ashby(slug, fallos):
+    datos = json_de(f"https://api.ashbyhq.com/posting-api/job-board/{slug}", f"ashby/{slug}", fallos)
+    for j in (datos or {}).get("jobs", []):
+        secundarias = " ".join(s.get("location", "") for s in j.get("secondaryLocations") or [])
+        yield dict(
+            fuente="Ashby", empresa=slug, puesto=j.get("title", ""),
+            ubicacion=f"{j.get('location', '')} {secundarias}".strip(), url=j.get("jobUrl", ""),
+            fecha=(j.get("publishedAt") or "")[:10], texto=limpiar(j.get("descriptionPlain") or j.get("descriptionHtml")),
+        )
+
+
+def desde_workable(slug, fallos):
+    datos = json_de(f"https://apply.workable.com/api/v1/widget/accounts/{slug}?details=true", f"workable/{slug}", fallos)
+    for j in (datos or {}).get("jobs", []):
+        lugares = " ".join(f"{l.get('city', '')} {l.get('country', '')}" for l in j.get("locations") or [])
+        yield dict(
+            fuente="Workable", empresa=(datos or {}).get("name") or slug, puesto=j.get("title", ""),
+            ubicacion=f"{j.get('city', '')} {j.get('country', '')} {lugares}".strip(),
+            url=j.get("url") or j.get("shortlink") or "", fecha=(j.get("published_on") or j.get("created_at") or "")[:10],
+            texto=limpiar(j.get("description")),
+        )
+
+
+def desde_remote_rocketship(ruta, fallos):
+    """Página HTML: toma los enlaces a ofertas. El detalle se verifica después en la oferta original."""
+    url = f"https://www.remoterocketship.com/{ruta}"
+    respuesta = obtener(url)
+    if respuesta is None or respuesta.status != 200:
+        fallos.append(f"remote_rocketship/{ruta} ({getattr(respuesta, 'status', 'error')})")
+        return
+    vistas = set()
+    for enlace in respuesta.css('a[href*="/company/"][href*="/jobs/"]'):
+        href = enlace.attrib.get("href", "")
+        partes = re.search(r"/company/([^/]+)/jobs/([^/?#]+)", href)
+        if not partes or href in vistas:
+            continue
+        vistas.add(href)
+        slug = re.sub(r"-\d+$", "", partes.group(2))
+        lugar = re.search(rf"({ROCKETSHIP_LUGARES})-remote$", slug)
+        puesto = re.sub(r"-(?:[a-z]+-){0,2}remote$", "", slug).replace("-", " ")
+        if not lugar or not PUESTO_SI.search(puesto) or PUESTO_NO.search(puesto):
+            continue
+        detalle_url = f"https://www.remoterocketship.com{href}" if href.startswith("/") else href
+        detalle = obtener(detalle_url)
+        if detalle is None or detalle.status != 200:
+            fallos.append(f"remote_rocketship detalle {slug}")
+            continue
+        apply_url = next(
+            (a.attrib.get("href", "") for a in detalle.css("a[href^='http']")
+             if re.search(r"appl", a.get_all_text() or "", re.I) and "remoterocketship" not in a.attrib.get("href", "")),
+            "",
+        )
+        yield dict(
+            fuente="Remote Rocketship", empresa=partes.group(1), puesto=puesto,
+            ubicacion=lugar.group(1).replace("-", " ").title(), url=apply_url or detalle_url,
+            fecha="", texto=limpiar(detalle.get_all_text(separator=" ")),
+        )
+
+
+def fecha_de_epoch(segundos):
+    return dt.datetime.fromtimestamp(segundos, dt.timezone.utc).date().isoformat() if segundos else ""
+
+
+def desde_getonbrd(consulta, fallos):
+    """Bolsa tech de LATAM. Conserva remoto real o tu país, hasta la seniority configurada."""
+    expandir = quote('["company"]')
+    for pagina in (1, 2):
+        url = f"https://www.getonbrd.com/api/v0/search/jobs?query={quote(consulta)}&per_page=50&page={pagina}&expand={expandir}"
+        datos = json_de(url, f"getonbrd/{consulta}", fallos)
+        for j in (datos or {}).get("data", []):
+            a = j.get("attributes", {})
+            paises = a.get("countries") or []
+            remoto = a.get("remote_modality") == "fully_remote"
+            if not (PAIS in paises or remoto) or ((a.get("seniority") or {}).get("data") or {}).get("id", 0) > F["getonbrd_seniority_max"]:
+                continue
+            compania = ((a.get("company") or {}).get("data") or {}).get("attributes") or {}
+            yield dict(
+                fuente="Get on Board", empresa=compania.get("name") or "", puesto=a.get("title", ""),
+                ubicacion=PAIS if PAIS in paises else "Latin America",
+                url=(j.get("links") or {}).get("public_url", ""), fecha=fecha_de_epoch(a.get("published_at")),
+                texto=limpiar(f"{a.get('description', '')} {a.get('functions', '')}"),
+            )
+
+
+def desde_himalayas(consulta, fallos):
+    for pagina in (1, 2, 3):
+        url = f"https://himalayas.app/jobs/api/search?q={quote(consulta)}&country={quote(PAIS)}&page={pagina}"
+        datos = json_de(url, f"himalayas/{consulta}", fallos)
+        for j in (datos or {}).get("jobs", []):
+            lugares = j.get("locationRestrictions") or []
+            yield dict(
+                fuente="Himalayas", empresa=j.get("companyName", ""), puesto=j.get("title", ""),
+                ubicacion=PAIS if PAIS in lugares else "Worldwide",
+                url=j.get("applicationLink") or j.get("guid") or "", fecha=fecha_de_epoch(j.get("pubDate")),
+                texto=limpiar(j.get("description")),
+            )
+
+
+def desde_remotive(consulta, fallos):
+    datos = json_de(f"https://remotive.com/api/remote-jobs?search={quote(consulta)}", f"remotive/{consulta}", fallos)
+    for j in (datos or {}).get("jobs", []):
+        yield dict(
+            fuente="Remotive", empresa=j.get("company_name", "").strip(), puesto=j.get("title", ""),
+            ubicacion=j.get("candidate_required_location", ""), url=j.get("url", ""),
+            fecha=(j.get("publication_date") or "")[:10], texto=limpiar(j.get("description")),
+        )
+
+
+def desde_remoteok(etiqueta, fallos):
+    """Sus condiciones piden citar a Remote OK como fuente: se guarda su enlace."""
+    datos = json_de(f"https://remoteok.com/api?tag={quote(etiqueta)}", f"remoteok/{etiqueta}", fallos)
+    for j in (datos or [])[1:]:
+        yield dict(
+            fuente="Remote OK", empresa=j.get("company", ""), puesto=j.get("position", ""),
+            ubicacion=j.get("location") or "", url=j.get("url", ""),
+            fecha=(j.get("date") or "")[:10], texto=limpiar(j.get("description")),
+        )
+
+
+def motivo_de_rechazo(o, hoy):
+    if not PUESTO_SI.search(o["puesto"]):
+        return "puesto"
+    if PUESTO_NO.search(o["puesto"]):
+        return "seniority o stack"
+    if not o["url"]:
+        return "sin url"
+    global_real = LUGAR_GLOBAL.search(o["ubicacion"])
+    if LUGAR_NO.search(o["ubicacion"]) or not (global_real or LUGAR_SI.search(o["ubicacion"] + " " + o["texto"][:1500])):
+        return "ubicacion"
+    if o["fecha"]:
+        try:
+            if (hoy - dt.date.fromisoformat(o["fecha"])).days > ANTIGUEDAD_MAXIMA_DIAS:
+                return "antigua"
+        except ValueError:
+            pass
+    pedidos = [int(n) for n in ANOS.findall(o["texto"]) if int(n) <= 15]
+    if pedidos and max(pedidos) > ANOS_MAXIMOS:
+        return "pide mas anos"
+    return None
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    logging.disable(logging.INFO)
+    fuentes = json.loads((RAIZ / "fuentes.json").read_text(encoding="utf-8"))
+    lectores = {
+        "greenhouse": desde_greenhouse, "lever": desde_lever, "ashby": desde_ashby,
+        "workable": desde_workable, "remote_rocketship": desde_remote_rocketship,
+        "getonbrd": desde_getonbrd, "himalayas": desde_himalayas,
+        "remotive": desde_remotive, "remoteok": desde_remoteok,
+    }
+    registradas = leer(CSV_DEFECTO)
+    hoy = dt.date.today()
+    fallos, candidatas, rechazos, vistas = [], [], {}, 0
+    detalle = "--detalle" in sys.argv
+    for tipo, lector in lectores.items():
+        for fuente in fuentes.get(tipo, []):
+            antes_vistas, antes_cand = vistas, len(candidatas)
+            for oferta in lector(fuente, fallos):
+                vistas += 1
+                motivo = motivo_de_rechazo(oferta, hoy)
+                if motivo is None and buscar_duplicado(registradas + candidatas, oferta["url"], oferta["empresa"], oferta["puesto"])[0]:
+                    motivo = "ya registrada"
+                if motivo:
+                    rechazos[motivo] = rechazos.get(motivo, 0) + 1
+                    continue
+                oferta["anos_pedidos"] = sorted({int(n) for n in ANOS.findall(oferta["texto"]) if int(n) <= 15})
+                oferta["emails"] = sorted({e.lower() for e in EMAIL.findall(oferta["texto"]) if not e.lower().endswith(".png")})
+                oferta["extracto"] = oferta.pop("texto")[:1800]
+                candidatas.append(oferta)
+            if detalle:
+                print(f"{tipo:<17} {str(fuente)[:30]:<30} {vistas - antes_vistas:>5} ofertas | pasan {len(candidatas) - antes_cand}", flush=True)
+    salida = RAIZ / "candidatos.json"
+    salida.write_text(json.dumps(candidatas, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"Revisadas: {vistas} | candidatas: {len(candidatas)} | filtradas: {rechazos}")
+    if fallos:
+        print(f"Fuentes sin datos ({len(fallos)}): " + ", ".join(fallos))
+    for c in candidatas:
+        print(f"- {c['empresa']} | {c['puesto']} | {c['ubicacion'][:60]} | {c['fecha']} | años={c['anos_pedidos']} | {c['url']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
