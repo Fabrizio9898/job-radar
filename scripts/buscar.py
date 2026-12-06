@@ -3,14 +3,18 @@
 
 Uso:
   python scripts/buscar.py [--detalle]   (--detalle: una línea por fuente)
+  python scripts/buscar.py --palabras backend --dias 7 --anos-min 2
+  python scripts/buscar.py --palabras "node,nestjs" --palabras api --sin-palabras "php,wordpress"
 
 Lee fuentes.json y los filtros de config.json, consulta las APIs públicas de cada ATS y de las bolsas de empleo, y lee
-con Scrapling las páginas públicas de Remote Rocketship. Filtra por puesto, seniority, ubicación y años
-pedidos, quita lo que ya está en ofertas.csv y escribe candidatos.json.
+con Scrapling las páginas públicas de Remote Rocketship. Filtra por puesto, seniority, ubicación, antigüedad,
+años pedidos y palabras clave, quita lo que ya está en ofertas.csv y escribe candidatos.json.
+Los filtros de la línea de comandos pisan los de config.json solo para esa corrida.
 
 Reglas: solo páginas públicas, sin iniciar sesión, sin evadir protecciones y con pausa
 entre pedidos. Si un sitio bloquea el acceso, se informa y se sigue con el resto.
 """
+import argparse
 import datetime as dt
 import html
 import json
@@ -23,14 +27,10 @@ from urllib.parse import quote
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from ofertas import CSV_DEFECTO, buscar_duplicado, leer  # noqa: E402
-from config import CONFIG  # noqa: E402
-
-from scrapling.fetchers import Fetcher  # noqa: E402
+from config import CONFIG, agregar_filtros, filtros  # noqa: E402
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 PAUSA = 1.0
-ANTIGUEDAD_MAXIMA_DIAS = CONFIG["filtros"]["antiguedad_maxima_dias"]
-ANOS_MAXIMOS = CONFIG["filtros"]["anos_maximos"]
 
 F = CONFIG["filtros"]
 PUESTO_SI = re.compile(F["puesto_si"], re.I)
@@ -51,6 +51,8 @@ def limpiar(texto):
 
 def obtener(url):
     """Devuelve la respuesta, o None si falla. Nunca interrumpe la búsqueda completa."""
+    from scrapling.fetchers import Fetcher
+
     time.sleep(PAUSA)
     try:
         respuesta = Fetcher.get(url, timeout=30)
@@ -220,7 +222,16 @@ def desde_remoteok(etiqueta, fallos):
         )
 
 
-def motivo_de_rechazo(o, hoy):
+def compilar(f):
+    """Deja listos los filtros que dependen de la corrida (config.json + línea de comandos)."""
+    return dict(
+        dias=f["antiguedad_maxima_dias"], anos_min=f["anos_minimos"], anos_max=f["anos_maximos"],
+        palabras_si=[re.compile(g, re.I) for g in f["palabras_si"] if g],
+        palabras_no=re.compile(f["palabras_no"], re.I) if f["palabras_no"] else None,
+    )
+
+
+def motivo_de_rechazo(o, hoy, f):
     if not PUESTO_SI.search(o["puesto"]):
         return "puesto"
     if PUESTO_NO.search(o["puesto"]):
@@ -232,18 +243,59 @@ def motivo_de_rechazo(o, hoy):
         return "ubicacion"
     if o["fecha"]:
         try:
-            if (hoy - dt.date.fromisoformat(o["fecha"])).days > ANTIGUEDAD_MAXIMA_DIAS:
+            if (hoy - dt.date.fromisoformat(o["fecha"])).days > f["dias"]:
                 return "antigua"
         except ValueError:
             pass
     pedidos = [int(n) for n in ANOS.findall(o["texto"]) if int(n) <= 15]
-    if pedidos and max(pedidos) > ANOS_MAXIMOS:
+    if pedidos and max(pedidos) > f["anos_max"]:
         return "pide mas anos"
+    if pedidos and max(pedidos) < f["anos_min"]:
+        return "pide menos anos"
+    todo = f"{o['puesto']} {o['texto']}"
+    if not all(g.search(todo) for g in f["palabras_si"]):
+        return "sin palabras clave"
+    if f["palabras_no"] and f["palabras_no"].search(todo):
+        return "palabra excluida"
     return None
+
+
+def autocomprobacion():
+    hoy = dt.date(2026, 12, 1)
+    base = dict(puesto="Backend Developer", url="https://x.com/1", ubicacion="Remote - Argentina", fecha="2026-11-28",
+                texto="We use Node.js and PostgreSQL. 3+ years of experience.")
+
+    def motivo(cambios=None, **args):
+        a = argparse.Namespace(palabras=None, sin_palabras=None, dias=None, anos_min=None, anos_max=None)
+        vars(a).update(args)
+        return motivo_de_rechazo({**base, **(cambios or {})}, hoy, compilar(filtros(a)))
+
+    assert motivo() is None
+    assert motivo(palabras=["backend"]) is None
+    assert motivo(palabras=["frontend,node"]) is None
+    assert motivo(palabras=["backend", "python"]) == "sin palabras clave"
+    assert motivo(palabras=["post"]) is None  # cuenta como principio de palabra: postgres
+    assert motivo(palabras=["sql"]) == "sin palabras clave"  # pero no en el medio
+    assert motivo(sin_palabras="php, postgresql") == "palabra excluida"
+    assert motivo(dias=2) == "antigua"
+    assert motivo(anos_min=4) == "pide menos anos"
+    assert motivo(anos_max=2) == "pide mas anos"
+    assert motivo({"texto": "Node.js"}, anos_min=4) is None  # si no dice años, no se descarta
+    assert motivo({"fecha": ""}, dias=1) is None
+    print("buscar.py: OK")
+    return 0
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--detalle", action="store_true", help="una línea por fuente mientras busca")
+    parser.add_argument("--test", action="store_true", help="comprobación rápida de los filtros, sin buscar")
+    agregar_filtros(parser)
+    args = parser.parse_args()
+    if args.test:
+        return autocomprobacion()
+    f = compilar(filtros(args))
     logging.disable(logging.INFO)
     fuentes = json.loads((RAIZ / "fuentes.json").read_text(encoding="utf-8"))
     lectores = {
@@ -255,13 +307,13 @@ def main():
     registradas = leer(CSV_DEFECTO)
     hoy = dt.date.today()
     fallos, candidatas, rechazos, vistas = [], [], {}, 0
-    detalle = "--detalle" in sys.argv
+    detalle = args.detalle
     for tipo, lector in lectores.items():
         for fuente in fuentes.get(tipo, []):
             antes_vistas, antes_cand = vistas, len(candidatas)
             for oferta in lector(fuente, fallos):
                 vistas += 1
-                motivo = motivo_de_rechazo(oferta, hoy)
+                motivo = motivo_de_rechazo(oferta, hoy, f)
                 if motivo is None and buscar_duplicado(registradas + candidatas, oferta["url"], oferta["empresa"], oferta["puesto"])[0]:
                     motivo = "ya registrada"
                 if motivo:

@@ -16,7 +16,7 @@ Programador de tareas de Windows (o GitHub Actions si tu PC está apagada).
 | Empresas y portales | `fuentes.json`: agregás el nombre de la empresa en Greenhouse, Lever, Ashby o Workable, o una búsqueda en las bolsas |
 | Qué puestos sí y cuáles no | `config.json` → `filtros` (seniority, lenguajes, roles) |
 | País y región | `config.json` → `pais`, `lugar_si`, `lugar_no` |
-| Años de experiencia máximos y antigüedad del aviso | `config.json` → `filtros` |
+| Años de experiencia (mín. y máx.), antigüedad del aviso y palabras clave | `config.json` → `filtros`, o al correr: `--palabras backend --dias 7` |
 | Tu stack, tus proyectos, tus textos | `config.json` → `ajuste`, `agente`, `mail` |
 
 ![Corrida en la terminal](docs/capturas/01-terminal.png)
@@ -160,8 +160,31 @@ Después:
 | `pais` | País para filtrar Get on Board y Himalayas |
 | `filtros.puesto_si` / `puesto_no` | Regex sobre el título: qué roles sí y cuáles no (seniority, lenguajes que no usás) |
 | `filtros.lugar_si` / `lugar_global` / `lugar_no` | Regex de ubicación: tu región, "worldwide", y exclusiones tipo "US only" |
-| `filtros.anos_maximos` | Descarta avisos que piden más años de experiencia |
+| `filtros.anos_minimos` / `anos_maximos` | Descarta avisos que piden menos o más años de experiencia (si el aviso no dice años, pasa) |
 | `filtros.antiguedad_maxima_dias` | Descarta avisos viejos |
+| `filtros.palabras_si` | Lista de regex sobre título + descripción: tienen que aparecer todas. Ej.: `["backend\|api", "node"]` |
+| `filtros.palabras_no` | Regex sobre título + descripción: si aparece, se descarta. Ej.: `"wordpress\|php"` |
+
+#### Filtros al correr
+
+Los mismos filtros se pueden pasar en la línea de comandos, a `diario.py` o a `buscar.py`. Se suman a
+los de `config.json` y pisan sus valores solo en esa corrida, así probás combinaciones sin editar nada:
+
+```powershell
+.venv\Scripts\python scripts\diario.py --palabras backend --dias 7
+.venv\Scripts\python scripts\buscar.py --palabras "node,nestjs" --palabras api --sin-palabras "php,wordpress" --anos-min 2 --anos-max 4
+```
+
+| Opción | Qué hace |
+| --- | --- |
+| `--palabras a,b` | Título o descripción con `a` o `b`. Repetida, tiene que cumplir cada una (Y) |
+| `--sin-palabras a,b` | Descarta si aparece `a` o `b` |
+| `--dias N` | Solo avisos de los últimos N días |
+| `--anos-min N` / `--anos-max N` | Rango de años de experiencia pedidos |
+
+Las palabras se buscan al principio de una palabra y sin importar mayúsculas: `api` encuentra "API" y
+"APIs", pero `sql` no encuentra "PostgreSQL". Cada descarte suma a su motivo en el resumen
+(`sin palabras clave`, `palabra excluida`, `pide menos anos`...), así ves cuánto recorta cada filtro.
 | `ajuste.stack` | Regex de tu stack; cuántas coincidencias dan ajuste `alto` / `medio` |
 | `agente.stack` / `brecha` | Lo que sabés y lo que no, para el análisis de cada aviso |
 | `agente.proyectos` | Tus proyectos y qué palabras del aviso los vuelven relevantes |

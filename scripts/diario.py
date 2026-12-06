@@ -4,6 +4,7 @@
 Uso (desde cualquier carpeta):
   python scripts/diario.py
   python scripts/diario.py --enviar --max 8
+  python scripts/diario.py --palabras backend --dias 7 --anos-min 2   (filtros: ver buscar.py)
   python scripts/diario.py --test
 
 Sin --enviar solo deja borradores .eml en postulaciones/<fecha>/ y un reporte.
@@ -29,7 +30,7 @@ from urllib.parse import urlsplit
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import ofertas  # noqa: E402
-from config import CONFIG, cargar_env  # noqa: E402
+from config import CONFIG, agregar_filtros, argumentos_de_filtro, cargar_env  # noqa: E402
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 POSTULACIONES = RAIZ / "postulaciones"
@@ -101,8 +102,8 @@ def enviar(mail, usuario, clave):
         s.send_message(mail)
 
 
-def buscar(detalle=False):
-    comando = [sys.executable, str(RAIZ / "scripts" / "buscar.py")] + (["--detalle"] if detalle else [])
+def buscar(detalle=False, extra=()):
+    comando = [sys.executable, str(RAIZ / "scripts" / "buscar.py")] + (["--detalle"] if detalle else []) + list(extra)
     if detalle:
         salida = subprocess.run(comando, text=True, encoding="utf-8")
     else:
@@ -125,6 +126,7 @@ def main():
     parser.add_argument("--test", action="store_true", help="comprobación rápida sin buscar ni enviar")
     parser.add_argument("--detalle", action="store_true", help="muestra en vivo cada fuente que consulta la búsqueda")
     parser.add_argument("--sin-buscar", action="store_true", help="no busca; solo rearma el reporte y la cola desde ofertas.csv")
+    agregar_filtros(parser)
     args = parser.parse_args()
     if args.test:
         return autocomprobacion()
@@ -132,7 +134,7 @@ def main():
     cargar_env()
     hoy = dt.date.today().isoformat()
     carpeta = POSTULACIONES / hoy
-    candidatos = [] if args.sin_buscar else buscar(args.detalle)
+    candidatos = [] if args.sin_buscar else buscar(args.detalle, argumentos_de_filtro(args))
     print(f"Candidatas de buscar.py: {len(candidatos)}")
 
     filas = ofertas.leer(ofertas.CSV_DEFECTO)

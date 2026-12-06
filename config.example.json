@@ -21,8 +21,11 @@
     "lugar_si": "argentin|buenos aires|latam|latin america|latinoam|south america|americas\\b",
     "lugar_global": "\\b(worldwide|anywhere|global)\\b",
     "lugar_no": "\\b(us only|usa only|united states only|emea only|apac only|europe only)\\b",
+    "anos_minimos": 0,
     "anos_maximos": 5,
     "antiguedad_maxima_dias": 60,
+    "palabras_si": [],
+    "palabras_no": "",
     "getonbrd_seniority_max": 3,
     "rocketship_lugares": ["argentina", "latin-america"]
   },

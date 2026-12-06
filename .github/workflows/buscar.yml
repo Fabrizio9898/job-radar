@@ -31,6 +31,7 @@ jobs:
         run: |
           python scripts/diario.py --test
           python scripts/agente.py --test
+          python scripts/buscar.py --test
 
       - name: Buscar y registrar
         run: python scripts/diario.py --detalle
