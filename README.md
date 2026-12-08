@@ -1,5 +1,7 @@
 # job-radar
 
+[![Tests](https://github.com/Fabrizio9898/job-radar/actions/workflows/test.yml/badge.svg)](https://github.com/Fabrizio9898/job-radar/actions/workflows/test.yml)
+
 **Tu búsqueda laboral en piloto automático, en tu PC.** Todos los días, a la hora que elijas, una
 tarea programada de Windows revisa ~6.000 ofertas de las empresas y bolsas de empleo que vos
 definas, descarta las que no son para vos, las registra sin duplicados en un CSV y te deja un
@@ -23,18 +25,18 @@ Programador de tareas de Windows (o GitHub Actions si tu PC está apagada).
 
 ## En números
 
-Medido en una notebook con Windows 11, corrida completa con la config de ejemplo:
+Medido el 8 de diciembre de 2026 en una notebook con Windows 11, corrida completa con la config de ejemplo:
 
 | | |
 | --- | --- |
-| Ofertas revisadas por corrida | **6.051** de 103 fuentes |
-| Candidatas en la primera corrida | 173 (39 con ajuste alto) |
-| Segunda corrida | 0 nuevas: 253 reconocidas como ya registradas |
-| Duración | **4 min 15 s** (incluye 1 s de pausa entre pedidos) |
+| Ofertas revisadas por corrida | **6.438** de 101 fuentes |
+| Candidatas en la primera corrida | 170 (41 con ajuste alto) |
+| Segunda corrida | 0 nuevas: 247 reconocidas como ya registradas |
+| Duración | **4 min 39 s** (incluye 1 s de pausa entre pedidos) |
 | RAM pico | **26 MB** |
-| Código | **916 líneas** de Python en 5 archivos |
+| Código | **~1.000 líneas** de Python en 5 archivos (sin contar comentarios ni líneas en blanco) |
 | Dependencias | **1** (`scrapling`); el resto es la biblioteca estándar |
-| Repo | 17 archivos de código y config, 69 KB |
+| Repo | 16 archivos de código y config, 78 KB |
 | LLM / API key | **Ninguna**. Costo: $0 |
 
 ### ¿Y career-ops o ai-job-search?

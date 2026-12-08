@@ -1,0 +1,31 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - run: pip install -r requirements.txt
+
+      - name: Autocomprobación (sin buscar ni enviar)
+        run: |
+          python scripts/diario.py --test
+          python scripts/agente.py --test
+          python scripts/buscar.py --test
+          python -c "import json; json.load(open('fuentes.json', encoding='utf-8')); json.load(open('config.example.json', encoding='utf-8'))"

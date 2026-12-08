@@ -68,7 +68,7 @@ def analizar(texto):
 
 def redactar(empresa, puesto, a):
     """Arma el texto de la postulación con lo que la oferta pide de verdad."""
-    stack = ", ".join(a["hallado"][:4]) or AG["stack_defecto"]
+    stack = ", ".join(a["hallado"][:4]) or en_idioma(AG["stack_defecto"], a["idioma"])
     proyecto = en_idioma(a["proyectos"][0][0], a["idioma"]) if a["proyectos"] else en_idioma(AG["proyecto_defecto"], a["idioma"])
     corto = en_idioma(a["proyectos"][0][1], a["idioma"]) if a["proyectos"] else en_idioma(AG["proyecto_defecto"], a["idioma"])
     # LinkedIn corta la nota de invitación a 200 caracteres: el mensaje tiene que entrar ahí.
@@ -209,7 +209,8 @@ def autocomprobacion():
     c = analizar("We are looking for a backend engineer with Node.js and a real-time API.")
     pitch_en, mensaje_en = redactar("Acme", "Backend Engineer", c)
     assert c["idioma"] == "en" and not re.search(r"\b(una|mi|un)\b", pitch_en + mensaje_en), (pitch_en, mensaje_en)
-    _, largo = redactar("Empresa con un nombre bastante largo SA", "Full Stack Developer Sr", b)
+    pitch_b, largo = redactar("Empresa con un nombre bastante largo SA", "Full Stack Developer Sr", b)
+    assert not re.search(r"\by\b", pitch_b + largo), (pitch_b, largo)  # sin stack hallado: default en inglés
     assert len(largo) <= 200, (len(largo), largo)
     print("ok")
 

@@ -62,7 +62,7 @@
        "\\brag\\b|llm|openai|\\bai\\b",
        {"es": "un proyecto con IA", "en": "an AI project"}]
     ],
-    "stack_defecto": "Node.js y React",
+    "stack_defecto": {"es": "Node.js y React", "en": "Node.js and React"},
     "proyecto_defecto": {"es": "mis proyectos personales", "en": "my personal projects"},
     "pitch_es": "Me interesa el puesto de {puesto} en {empresa}. Trabajo con {stack}, y lo que más se parece a lo que piden es {proyecto}. Busco un equipo donde pueda aportar desde el primer día y seguir creciendo.",
     "pitch_en": "I'd like to apply for the {puesto} role at {empresa}. My day-to-day stack is {stack}, and the closest thing I've built to what you describe is {proyecto}. I'm looking for a team where I can contribute from day one and keep growing.",
