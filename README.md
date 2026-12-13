@@ -139,15 +139,33 @@ El instalador:
 4. registra la tarea **JobRadarDiario** en el Programador de tareas (diaria, y si la PC estaba
    apagada a esa hora corre apenas se prende).
 
+## Instalación (Debian / Ubuntu, 3 minutos)
+
+Requisitos: Python 3.11+, Git y los paquetes `python3-venv` y `cron`.
+
+```bash
+git clone https://github.com/TU-USUARIO/job-radar.git
+cd job-radar
+./instalar.sh                    # a las 09:00
+# ./instalar.sh 08:30            # otra hora
+# ./instalar.sh --sin-tarea      # instala sin programar el cron
+```
+
+El instalador hace lo mismo que en Windows: crea `.venv`, instala dependencias, copia
+`config.example.json` a `config.json`, corre la autocomprobación y agenda `run-diario.sh`
+en el **cron** del usuario (`crontab -l` para verla, `crontab -e` para editarla). Si preferís
+systemd, creá un timer unit que ejecute `run-diario.sh`.
+
 Después:
 
 1. **Completá `config.json`** (ver abajo).
 2. **Poné tus CV** en `cv/CV_ES.pdf` y `cv/CV_EN.pdf` (o cambiá las rutas en la config).
 3. **Ajustá `fuentes.json`** con las empresas que te interesan.
-4. Probá: `.\run-diario.bat` y abrí `postulaciones\diario-FECHA.md`.
+4. Probá: `.\run-diario.bat` (Windows) o `./run-diario.sh` (Debian/Ubuntu) y abrí
+   `postulaciones\diario-FECHA.md`.
 
-> En macOS/Linux funciona igual: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`
-> y un `cron` que ejecute `.venv/bin/python scripts/diario.py`.
+> En macOS el mismo `instalar.sh` funciona sin el paso del cron (`--sin-tarea`) si usás
+> `launchd`, o dejá el cron del workflow de GitHub Actions.
 
 ---
 
