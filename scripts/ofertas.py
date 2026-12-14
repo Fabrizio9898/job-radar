@@ -38,7 +38,8 @@ PARAMS_DE_RASTREO = re.compile(
     r"^(utm_.*|gh_src|gh_jid_src|ref|refid|source|src|lever-source|lever-origin|embed|widget|trk|trackingid|fbclid|gclid)$",
     re.I,
 )
-CSV_DEFECTO = pathlib.Path(__file__).resolve().parent.parent / "ofertas.csv"
+CSV_DEFECTO = (pathlib.Path(sys.executable).parent if getattr(sys, "frozen", False)  # junto al ejecutable
+               else pathlib.Path(__file__).resolve().parent.parent) / "ofertas.csv"
 
 
 def hoy():

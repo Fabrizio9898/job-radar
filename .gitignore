@@ -7,3 +7,5 @@ cv/*.pdf
 .tmp-capturas/
 ofertas.csv
 postulaciones/
+config.json
+build/

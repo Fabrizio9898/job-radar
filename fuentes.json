@@ -77,45 +77,41 @@
     "platzi"
   ],
   "remote_rocketship": [
-    "country/argentina/jobs/junior-fullstack-developer/",
-    "country/argentina/jobs/junior-software-engineer/",
-    "country/argentina/jobs/fullstack-developer/",
-    "country/argentina/jobs/frontend-developer/",
+    "country/argentina/jobs/java-developer/",
+    "country/argentina/jobs/net-developer/",
     "country/argentina/jobs/backend-developer/",
-    "country/latin-america/jobs/junior-fullstack-developer/",
-    "country/latin-america/jobs/junior-software-engineer/",
-    "country/latin-america/jobs/ai-engineer/"
+    "country/argentina/jobs/backend-engineer/",
+    "country/latin-america/jobs/java-developer/",
+    "country/latin-america/jobs/net-developer/",
+    "country/latin-america/jobs/backend-developer/",
+    "country/latin-america/jobs/backend-engineer/"
   ],
   "getonbrd": [
-    "react",
-    "node",
-    "typescript",
-    "full stack",
-    "nestjs",
-    "next.js",
-    "n8n",
-    "react native"
+    "java",
+    "spring boot",
+    "spring",
+    ".net",
+    "c#",
+    "backend"
   ],
   "himalayas": [
-    "typescript",
-    "react",
-    "node.js",
-    "full stack",
-    "nestjs",
-    "ai automation",
-    "react native"
+    "java",
+    "spring boot",
+    ".net",
+    "c#",
+    "backend"
   ],
   "remotive": [
-    "typescript",
-    "react",
-    "node",
-    "full stack",
-    "automation"
+    "java",
+    "spring",
+    ".net",
+    "c#",
+    "backend"
   ],
   "remoteok": [
-    "react",
-    "node",
-    "typescript",
-    "full stack"
+    "java",
+    "dotnet",
+    "c-sharp",
+    "backend"
   ]
 }
