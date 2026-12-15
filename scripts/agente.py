@@ -25,7 +25,7 @@ from buscar import json_de, limpiar, obtener  # noqa: E402
 from config import CONFIG  # noqa: E402
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-POSTULACIONES =  pathlib.Path.home() / "Escritorio" / "postulaciones"
+POSTULACIONES = RAIZ / "postulaciones"
 
 AG = CONFIG["agente"]
 PERFIL = CONFIG["perfil"]
