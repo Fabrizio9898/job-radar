@@ -87,31 +87,35 @@
     "country/latin-america/jobs/backend-engineer/"
   ],
   "getonbrd": [
-    "java",
-    "spring boot",
-    "spring",
-    ".net",
-    "c#",
-    "backend"
+    "react",
+    "node",
+    "typescript",
+    "full stack",
+    "nestjs",
+    "next.js",
+    "n8n",
+    "react native"
   ],
   "himalayas": [
-    "java",
-    "spring boot",
-    ".net",
-    "c#",
-    "backend"
+    "typescript",
+    "react",
+    "node.js",
+    "full stack",
+    "nestjs",
+    "ai automation",
+    "react native"
   ],
   "remotive": [
-    "java",
-    "spring",
-    ".net",
-    "c#",
-    "backend"
+    "typescript",
+    "react",
+    "node",
+    "full stack",
+    "automation"
   ],
   "remoteok": [
-    "java",
-    "dotnet",
-    "c-sharp",
-    "backend"
+    "react",
+    "node",
+    "typescript",
+    "full stack"
   ]
 }
