@@ -29,16 +29,21 @@ CAMPOS = [
     "fecha", "fuente", "empresa", "puesto", "ubicacion", "modalidad", "url",
     "estado", "contacto", "notas", "requisitos", "ajuste", "verificacion",
     "fecha_publicacion", "proximo_paso", "motivo_descarte", "postulada_el",
-    "ultima_actualizacion",
+    "ultima_actualizacion", "modalidad_fuente",
 ]
 ESTADOS = {"nueva", "aplicada", "respondida", "entrevista", "oferta", "rechazada", "descartada"}
 AJUSTES = {"", "alto", "medio", "bajo"}
 VERIFICACION = {"", "verificada", "parcial", "sin_verificar"}
+MODALIDADES = {"remoto", "hibrido", "presencial", "desconocido"}
 PARAMS_DE_RASTREO = re.compile(
     r"^(utm_.*|gh_src|gh_jid_src|ref|refid|source|src|lever-source|lever-origin|embed|widget|trk|trackingid|fbclid|gclid)$",
     re.I,
 )
 CSV_DEFECTO = pathlib.Path(__file__).resolve().parent.parent / "ofertas.csv"
+
+
+def normalizar_modalidad(valor):
+    return valor if isinstance(valor, str) and valor in MODALIDADES else "desconocido"
 
 
 def hoy():

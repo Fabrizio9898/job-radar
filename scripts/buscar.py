@@ -26,7 +26,7 @@ import time
 from urllib.parse import quote
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from ofertas import CSV_DEFECTO, buscar_duplicado, leer  # noqa: E402
+from ofertas import CSV_DEFECTO, buscar_duplicado, leer, normalizar_modalidad  # noqa: E402
 from config import CONFIG, agregar_filtros, filtros  # noqa: E402
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
@@ -47,6 +47,21 @@ SIN_ETIQUETAS = re.compile(r"<[^>]+>")
 
 def limpiar(texto):
     return re.sub(r"\s+", " ", SIN_ETIQUETAS.sub(" ", html.unescape(html.unescape(texto or "")))).strip()
+
+
+def normalizar_modalidad_lever(valor):
+    modalidades = {
+        "remote": "remoto",
+        "hybrid": "hibrido",
+        "on-site": "presencial",
+    }
+    if not isinstance(valor, str):
+        return "desconocido"
+    return modalidades.get(valor, "desconocido")
+
+
+def normalizar_modalidad_getonbrd(valor):
+    return "remoto" if valor == "fully_remote" else "desconocido"
 
 
 def obtener(url):
@@ -90,9 +105,12 @@ def desde_lever(slug, fallos):
         categorias = j.get("categories") or {}
         creada = j.get("createdAt")
         listas = " ".join(f"{l.get('text', '')} {l.get('content', '')}" for l in j.get("lists") or [])
+        modalidad_fuente = j.get("workplaceType")
         yield dict(
             fuente="Lever", empresa=slug, puesto=j.get("text", ""),
-            ubicacion=" ".join(filter(None, [categorias.get("location", ""), " ".join(categorias.get("allLocations") or []), j.get("workplaceType", "")])),
+            ubicacion=" ".join(filter(None, [categorias.get("location", ""), " ".join(categorias.get("allLocations") or [])])),
+            modalidad=normalizar_modalidad_lever(modalidad_fuente),
+            modalidad_fuente=modalidad_fuente,
             url=j.get("hostedUrl", ""),
             fecha=dt.datetime.fromtimestamp(creada / 1000, dt.timezone.utc).date().isoformat() if creada else "",
             texto=limpiar(f"{j.get('descriptionPlain', '')} {listas}"),
@@ -175,12 +193,15 @@ def desde_getonbrd(consulta, fallos):
         for j in (datos or {}).get("data", []):
             a = j.get("attributes", {})
             paises = a.get("countries") or []
-            remoto = a.get("remote_modality") == "fully_remote"
+            modalidad_fuente = a.get("remote_modality")
+            modalidad = normalizar_modalidad_getonbrd(modalidad_fuente)
+            remoto = modalidad == "remoto"
             if not (PAIS in paises or remoto) or ((a.get("seniority") or {}).get("data") or {}).get("id", 0) > F["getonbrd_seniority_max"]:
                 continue
             compania = ((a.get("company") or {}).get("data") or {}).get("attributes") or {}
             yield dict(
                 fuente="Get on Board", empresa=compania.get("name") or "", puesto=a.get("title", ""),
+                modalidad=modalidad, modalidad_fuente=modalidad_fuente,
                 ubicacion=PAIS if PAIS in paises else "Latin America",
                 url=(j.get("links") or {}).get("public_url", ""), fecha=fecha_de_epoch(a.get("published_at")),
                 texto=limpiar(f"{a.get('description', '')} {a.get('functions', '')}"),
@@ -319,6 +340,8 @@ def main():
                 if motivo:
                     rechazos[motivo] = rechazos.get(motivo, 0) + 1
                     continue
+                oferta["modalidad"] = normalizar_modalidad(oferta.get("modalidad"))
+                oferta.setdefault("modalidad_fuente", None)
                 oferta["anos_pedidos"] = sorted({int(n) for n in ANOS.findall(oferta["texto"]) if int(n) <= 15})
                 oferta["emails"] = sorted({e.lower() for e in EMAIL.findall(oferta["texto"]) if not e.lower().endswith(".png")})
                 oferta["extracto"] = oferta.pop("texto")[:1800]

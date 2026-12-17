@@ -23,6 +23,9 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      - name: Pruebas de modalidad
+        run: python -m unittest discover -s tests -v
+
       - name: Autocomprobación (sin buscar ni enviar)
         run: |
           python scripts/diario.py --test
