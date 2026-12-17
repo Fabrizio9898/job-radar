@@ -188,10 +188,13 @@ def desde_getonbrd(consulta, fallos):
 
 
 def desde_himalayas(consulta, fallos):
-    for pagina in (1, 2, 3):
+    for pagina in range(1, 11):
         url = f"https://himalayas.app/jobs/api/search?q={quote(consulta)}&country={quote(PAIS)}&page={pagina}"
         datos = json_de(url, f"himalayas/{consulta}", fallos)
-        for j in (datos or {}).get("jobs", []):
+        trabajos = (datos or {}).get("jobs", [])
+        if not trabajos:
+            return
+        for j in trabajos:
             lugares = j.get("locationRestrictions") or []
             yield dict(
                 fuente="Himalayas", empresa=j.get("companyName", ""), puesto=j.get("title", ""),
