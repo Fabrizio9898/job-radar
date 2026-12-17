@@ -77,14 +77,14 @@
     "platzi"
   ],
   "remote_rocketship": [
-    "country/argentina/jobs/java-developer/",
-    "country/argentina/jobs/net-developer/",
+    "country/argentina/jobs/junior-fullstack-developer/",
+    "country/argentina/jobs/junior-software-engineer/",
+    "country/argentina/jobs/fullstack-developer/",
+    "country/argentina/jobs/frontend-developer/",
     "country/argentina/jobs/backend-developer/",
-    "country/argentina/jobs/backend-engineer/",
-    "country/latin-america/jobs/java-developer/",
-    "country/latin-america/jobs/net-developer/",
-    "country/latin-america/jobs/backend-developer/",
-    "country/latin-america/jobs/backend-engineer/"
+    "country/latin-america/jobs/junior-fullstack-developer/",
+    "country/latin-america/jobs/junior-software-engineer/",
+    "country/latin-america/jobs/ai-engineer/"
   ],
   "getonbrd": [
     "react",
