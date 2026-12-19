@@ -1,5 +1,6 @@
 .env
 .venv/
+config.json
 __pycache__/
 *.tmp
 candidatos.json
