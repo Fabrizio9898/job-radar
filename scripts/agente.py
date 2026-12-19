@@ -37,7 +37,8 @@ BRECHA = [tuple(x) for x in AG["brecha"]]
 # (nombre largo para el análisis, disparadores, nombre corto para el mensaje de 200 caracteres)
 PROYECTOS = [tuple(x) for x in AG["proyectos"]]
 
-SENIOR = re.compile(r"\b(senior|sr\.?|lead|staff|principal|arquitecto|architect)\b", re.I)
+SEMI = re.compile(r"\b(semi[ -]?senior|semi[ -]?sr|ssr|mid[ -]?level|mid[ -]?senior)\b", re.I)
+SENIOR = re.compile(r"\b(?<!semi[ -])(senior|sr\.?)\b|\b(lead|staff|principal|arquitecto|architect)\b", re.I)
 JUNIOR = re.compile(r"\b(junior|jr\.?|trainee|entry[ -]?level|sin experiencia)\b", re.I)
 ANOS = re.compile(r"(\d{1,2})\s*\+?\s*(?:-\s*\d{1,2}\s*)?(?:years|year|yrs|años|anos)", re.I)
 ES = re.compile(r"\b(experiencia|desarrollador|requisitos|buscamos|conocimientos|empresa)\b", re.I)
@@ -59,7 +60,8 @@ def analizar(texto):
         "hallado": hallado,
         "brechas": brechas,
         "proyectos": proyectos[:3],
-        "nivel": "senior" if SENIOR.search(texto) else "junior" if JUNIOR.search(texto) else "sin definir",
+        "nivel": "semi senior" if SEMI.search(texto) else "senior" if SENIOR.search(texto)
+                 else "junior" if JUNIOR.search(texto) else "sin definir",
         "anios_pedidos": max(anios) if anios else 0,
         "idioma": "es" if len(ES.findall(texto)) >= 2 else "en",
         "largo": len(texto),
@@ -121,7 +123,7 @@ def documento(empresa, puesto, url, a, pitch, mensaje, cv, sin_texto=False):
         "Una sola por empresa, y el mensaje **no reemplaza** la postulación por el link.",
         "",
         "## CV a enviar",
-        f"`{cv.relative_to(RAIZ)}`",
+        f"`{cv.relative_to(RAIZ) if cv.is_relative_to(RAIZ) else cv}`",
         "",
         "## Antes de enviar",
         "- [ ] Postular por el link de la oferta (el mensaje de LinkedIn es un complemento)",
@@ -195,9 +197,9 @@ def texto_de(url, respaldo):
 
 
 def autocomprobacion():
-    a = analizar("Buscamos Backend Developer Junior con Node.js, PostgreSQL y Docker. Requisitos: 2 años "
-                 "de experiencia. Es un equipo de producto, experiencia comprobable.")
-    assert "PostgreSQL" in a["hallado"], a
+    a = analizar("Buscamos Backend Developer Junior con Node.js, PostgreSQL, Docker, Java, Spring Boot y .NET. "
+                 "Requisitos: 2 años de experiencia. Es un equipo de producto, experiencia comprobable.")
+    assert a["hallado"], a  # algo del stack configurado, sea el de ejemplo o uno propio
     assert a["nivel"] == "junior", a
     assert a["anios_pedidos"] == 2, a
     assert a["idioma"] == "es", a

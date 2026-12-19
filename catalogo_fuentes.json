@@ -1,0 +1,539 @@
+{
+  "Tecnología": {
+    "descripcion": "Empresas de software y bolsas de empleo tech (las que venías usando).",
+    "puestos_sugeridos": [
+      "develop",
+      "engineer",
+      "programmer",
+      "desarroll",
+      "software"
+    ],
+    "greenhouse": [
+      "telnyx54",
+      "gofasti",
+      "santex",
+      "praxent",
+      "nortal",
+      "lifted",
+      "upgrade",
+      "knowbe4",
+      "reltio",
+      "gitlab",
+      "vercel",
+      "cloudflare",
+      "remote",
+      "mercury",
+      "airtable",
+      "twilio",
+      "intercom",
+      "datadog",
+      "wizeline",
+      "clara",
+      "vtex",
+      "turing",
+      "payoneer",
+      "figma",
+      "squarespace"
+    ],
+    "lever": [
+      "bluelightconsulting",
+      "coderio",
+      "redbee",
+      "TalentusGlobal",
+      "palantir",
+      "ciandt",
+      "toptal",
+      "kavak",
+      "despegar",
+      "oowlish",
+      "bluecoding",
+      "yuno"
+    ],
+    "ashby": [
+      "ekumenlabs",
+      "truelogic",
+      "puzzle-consulting-services",
+      "n8n",
+      "linear",
+      "supabase",
+      "vercel",
+      "replit",
+      "elevenlabs",
+      "langchain",
+      "ramp",
+      "notion",
+      "perplexity",
+      "sierra",
+      "lovable",
+      "deel",
+      "nubank",
+      "belvo",
+      "mural",
+      "zapier",
+      "andela",
+      "posthog",
+      "buffer",
+      "close",
+      "clickup",
+      "webflow"
+    ],
+    "workable": [
+      "avam",
+      "azumo",
+      "dacodes-mx",
+      "workana-premium",
+      "bairesdev",
+      "ateliware",
+      "howdy",
+      "beon",
+      "platzi"
+    ],
+    "getonbrd": [
+      "backend",
+      "frontend",
+      "full stack",
+      "java",
+      ".net",
+      "python",
+      "react",
+      "node",
+      "data",
+      "devops",
+      "qa"
+    ],
+    "himalayas": [
+      "software engineer",
+      "backend",
+      "frontend",
+      "full stack",
+      "data engineer",
+      "devops"
+    ],
+    "remotive": [
+      "software engineer",
+      "backend",
+      "frontend",
+      "full stack",
+      "devops"
+    ],
+    "remoteok": [
+      "dev",
+      "backend",
+      "frontend",
+      "java",
+      "python"
+    ]
+  },
+  "Finanzas y fintech": {
+    "descripcion": "Bancos digitales, pagos, inversiones y cripto.",
+    "puestos_sugeridos": [
+      "analyst",
+      "analista",
+      "finance",
+      "finanzas",
+      "accountant",
+      "contador",
+      "contable",
+      "risk",
+      "riesgo",
+      "compliance",
+      "treasury",
+      "tesorer"
+    ],
+    "greenhouse": [
+      "robinhood",
+      "stripe",
+      "brex",
+      "chime",
+      "affirm",
+      "sofi",
+      "carta",
+      "betterment",
+      "coinbase",
+      "ripple",
+      "n26",
+      "monzo",
+      "ebanx",
+      "stone"
+    ],
+    "lever": [
+      "wealthfront"
+    ],
+    "ashby": [
+      "plaid"
+    ],
+    "himalayas": [
+      "finance",
+      "accounting"
+    ],
+    "remotive": [
+      "finance"
+    ]
+  },
+  "Salud": {
+    "descripcion": "Salud digital, seguros médicos y bienestar.",
+    "puestos_sugeridos": [
+      "nurse",
+      "enfermer",
+      "medic",
+      "clinical",
+      "clínic",
+      "health",
+      "salud",
+      "pharmac",
+      "farmac",
+      "care coordinator"
+    ],
+    "greenhouse": [
+      "oscar",
+      "zocdoc",
+      "flatironhealth",
+      "komodohealth",
+      "swordhealth",
+      "oura"
+    ],
+    "lever": [
+      "ro",
+      "includedhealth"
+    ],
+    "ashby": [
+      "headway",
+      "doctolib",
+      "alan"
+    ],
+    "himalayas": [
+      "healthcare",
+      "medical"
+    ],
+    "remotive": [
+      "medical"
+    ]
+  },
+  "Comercio, consumo y gastronomía": {
+    "descripcion": "Ecommerce, delivery, supermercados online y marcas de consumo.",
+    "puestos_sugeridos": [
+      "sales",
+      "ventas",
+      "vendedor",
+      "store",
+      "tienda",
+      "retail",
+      "account manager",
+      "ecommerce",
+      "buyer",
+      "comprador",
+      "merchandis"
+    ],
+    "greenhouse": [
+      "glossier",
+      "faire",
+      "instacart",
+      "doordashusa",
+      "sweetgreen",
+      "deliveroo",
+      "hellofresh"
+    ],
+    "lever": [
+      "gopuff"
+    ],
+    "himalayas": [
+      "sales",
+      "ecommerce"
+    ],
+    "remotive": [
+      "sales"
+    ]
+  },
+  "Marketing y medios": {
+    "descripcion": "Agencias de publicidad digital, medios y contenidos.",
+    "puestos_sugeridos": [
+      "marketing",
+      "content",
+      "contenido",
+      "social media",
+      "redes sociales",
+      "seo",
+      "copywriter",
+      "redactor",
+      "brand",
+      "marca",
+      "community",
+      "editor",
+      "periodista"
+    ],
+    "greenhouse": [
+      "buzzfeed",
+      "voxmedia",
+      "thetradedesk"
+    ],
+    "himalayas": [
+      "marketing",
+      "content writer",
+      "seo"
+    ],
+    "remotive": [
+      "marketing",
+      "writing"
+    ],
+    "remoteok": [
+      "marketing",
+      "copywriting"
+    ]
+  },
+  "Logística y movilidad": {
+    "descripcion": "Transporte, envíos, flotas y cadena de suministro.",
+    "puestos_sugeridos": [
+      "logistic",
+      "logístic",
+      "supply chain",
+      "operations",
+      "operaciones",
+      "warehouse",
+      "depósito",
+      "dispatcher",
+      "driver",
+      "chofer",
+      "fleet",
+      "flota"
+    ],
+    "greenhouse": [
+      "flexport",
+      "lyft",
+      "samsara",
+      "project44",
+      "gomotive",
+      "cabify"
+    ],
+    "himalayas": [
+      "logistics",
+      "operations"
+    ]
+  },
+  "Educación": {
+    "descripcion": "Plataformas educativas y cursos online.",
+    "puestos_sugeridos": [
+      "teacher",
+      "docente",
+      "profesor",
+      "tutor",
+      "instructional",
+      "curriculum",
+      "education",
+      "educación",
+      "learning"
+    ],
+    "greenhouse": [
+      "coursera",
+      "duolingo",
+      "khanacademy",
+      "2u"
+    ],
+    "ashby": [
+      "outschool"
+    ],
+    "workable": [
+      "platzi"
+    ],
+    "himalayas": [
+      "education",
+      "teacher"
+    ],
+    "remotive": [
+      "education"
+    ]
+  },
+  "Turismo y hotelería": {
+    "descripcion": "Viajes, alojamientos y experiencias.",
+    "puestos_sugeridos": [
+      "travel",
+      "viaje",
+      "hotel",
+      "hospitality",
+      "guest",
+      "huésped",
+      "reservation",
+      "reserva",
+      "booking",
+      "tour"
+    ],
+    "greenhouse": [
+      "airbnb"
+    ],
+    "ashby": [
+      "hopper",
+      "getyourguide",
+      "sonder"
+    ],
+    "himalayas": [
+      "travel",
+      "hospitality"
+    ]
+  },
+  "Entretenimiento y videojuegos": {
+    "descripcion": "Estudios de videojuegos, streaming y comunidades.",
+    "puestos_sugeridos": [
+      "game",
+      "juego",
+      "artist",
+      "artista",
+      "animator",
+      "animador",
+      "designer",
+      "diseñador",
+      "producer",
+      "productor",
+      "community"
+    ],
+    "greenhouse": [
+      "riotgames",
+      "epicgames",
+      "roblox",
+      "wildlifestudios",
+      "twitch",
+      "discord"
+    ],
+    "himalayas": [
+      "game designer",
+      "3d artist"
+    ]
+  },
+  "Recursos humanos y legal": {
+    "descripcion": "Plataformas de RRHH, nómina y servicios legales.",
+    "puestos_sugeridos": [
+      "recruit",
+      "reclut",
+      "talent",
+      "people",
+      "human resources",
+      "recursos humanos",
+      "rrhh",
+      "payroll",
+      "nómina",
+      "legal",
+      "abogad",
+      "paralegal",
+      "lawyer"
+    ],
+    "greenhouse": [
+      "gusto",
+      "everlaw"
+    ],
+    "ashby": [
+      "ironcladhq"
+    ],
+    "workable": [
+      "workmotion"
+    ],
+    "himalayas": [
+      "recruiter",
+      "human resources",
+      "legal"
+    ],
+    "remotive": [
+      "hr"
+    ]
+  },
+  "Atención al cliente": {
+    "descripcion": "Soporte, éxito del cliente y operaciones (suele haber puestos remotos para LATAM).",
+    "puestos_sugeridos": [
+      "support",
+      "soporte",
+      "customer",
+      "cliente",
+      "success",
+      "service",
+      "atención",
+      "call center",
+      "helpdesk"
+    ],
+    "himalayas": [
+      "customer support",
+      "customer success"
+    ],
+    "remotive": [
+      "customer support"
+    ],
+    "remoteok": [
+      "support",
+      "customer support"
+    ]
+  },
+  "Diseño": {
+    "descripcion": "Diseño gráfico, de producto y UX/UI.",
+    "puestos_sugeridos": [
+      "design",
+      "diseñ",
+      "\\bux\\b",
+      "\\bui\\b",
+      "graphic",
+      "gráfic",
+      "illustrat",
+      "ilustrad"
+    ],
+    "greenhouse": [
+      "figma",
+      "squarespace"
+    ],
+    "ashby": [
+      "webflow"
+    ],
+    "himalayas": [
+      "designer",
+      "ux designer"
+    ],
+    "remotive": [
+      "design"
+    ],
+    "remoteok": [
+      "design"
+    ]
+  },
+  "Empresas de LATAM": {
+    "descripcion": "Empresas con base u operaciones fuertes en Latinoamérica, de distintos rubros.",
+    "puestos_sugeridos": [
+      "develop",
+      "analyst",
+      "analista",
+      "operations",
+      "operaciones",
+      "sales",
+      "ventas",
+      "support",
+      "soporte"
+    ],
+    "greenhouse": [
+      "quintoandar",
+      "stone",
+      "ebanx",
+      "cabify",
+      "wildlifestudios",
+      "santex",
+      "clara",
+      "vtex",
+      "wizeline"
+    ],
+    "lever": [
+      "kavak",
+      "despegar",
+      "redbee",
+      "coderio",
+      "bluecoding",
+      "yuno",
+      "ciandt"
+    ],
+    "ashby": [
+      "nubank",
+      "belvo",
+      "truelogic",
+      "ekumenlabs"
+    ],
+    "workable": [
+      "azumo",
+      "dacodes-mx",
+      "howdy",
+      "beon",
+      "platzi",
+      "bairesdev"
+    ]
+  }
+}

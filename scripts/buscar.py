@@ -27,9 +27,8 @@ from urllib.parse import quote
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from ofertas import CSV_DEFECTO, buscar_duplicado, leer  # noqa: E402
-from config import CONFIG, agregar_filtros, filtros  # noqa: E402
+from config import CONFIG, RAIZ, agregar_filtros, filtros  # noqa: E402
 
-RAIZ = pathlib.Path(__file__).resolve().parent.parent
 PAUSA = 1.0
 
 F = CONFIG["filtros"]
@@ -167,7 +166,7 @@ def fecha_de_epoch(segundos):
 
 
 def desde_getonbrd(consulta, fallos):
-    """Bolsa tech de LATAM. Conserva remoto real o tu país, hasta la seniority configurada."""
+    """Bolsa tech de LATAM. Conserva remoto real o tu país, dentro de la seniority configurada."""
     expandir = quote('["company"]')
     for pagina in (1, 2):
         url = f"https://www.getonbrd.com/api/v0/search/jobs?query={quote(consulta)}&per_page=50&page={pagina}&expand={expandir}"
@@ -176,7 +175,8 @@ def desde_getonbrd(consulta, fallos):
             a = j.get("attributes", {})
             paises = a.get("countries") or []
             remoto = a.get("remote_modality") == "fully_remote"
-            if not (PAIS in paises or remoto) or ((a.get("seniority") or {}).get("data") or {}).get("id", 0) > F["getonbrd_seniority_max"]:
+            nivel = ((a.get("seniority") or {}).get("data") or {}).get("id", 0)
+            if not (PAIS in paises or remoto) or not F.get("getonbrd_seniority_min", 0) <= nivel <= F["getonbrd_seniority_max"]:
                 continue
             compania = ((a.get("company") or {}).get("data") or {}).get("attributes") or {}
             yield dict(
@@ -188,10 +188,13 @@ def desde_getonbrd(consulta, fallos):
 
 
 def desde_himalayas(consulta, fallos):
-    for pagina in (1, 2, 3):
+    for pagina in range(1, 11):
         url = f"https://himalayas.app/jobs/api/search?q={quote(consulta)}&country={quote(PAIS)}&page={pagina}"
         datos = json_de(url, f"himalayas/{consulta}", fallos)
-        for j in (datos or {}).get("jobs", []):
+        trabajos = (datos or {}).get("jobs", [])
+        if not trabajos:
+            return
+        for j in trabajos:
             lugares = j.get("locationRestrictions") or []
             yield dict(
                 fuente="Himalayas", empresa=j.get("companyName", ""), puesto=j.get("title", ""),
@@ -262,6 +265,8 @@ def motivo_de_rechazo(o, hoy, f):
 
 def autocomprobacion():
     hoy = dt.date(2026, 12, 1)
+    # Las palabras clave de tu config.json no entran en la prueba: solo se prueban las de la línea de comandos.
+    CONFIG["filtros"] = {**CONFIG["filtros"], "palabras_si": [], "palabras_no": ""}
     base = dict(puesto="Backend Developer", url="https://x.com/1", ubicacion="Remote - Argentina", fecha="2026-11-28",
                 texto="We use Node.js and PostgreSQL. 3+ years of experience.")
 

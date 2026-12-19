@@ -3,8 +3,16 @@ import json
 import os
 import pathlib
 import re
+import sys
 
-RAIZ = pathlib.Path(__file__).resolve().parent.parent
+# En el ejecutable de PyInstaller los datos del usuario están junto al .exe, no junto al código.
+CONGELADO = getattr(sys, "frozen", False)
+RAIZ = pathlib.Path(sys.executable).parent if CONGELADO else pathlib.Path(__file__).resolve().parent.parent
+
+
+def comando_script(nombre):
+    """Cómo correr otro script: con este Python, o con el mismo ejecutable y el nombre del script."""
+    return [sys.executable, nombre] if CONGELADO else [sys.executable, "-u", str(RAIZ / "scripts" / f"{nombre}.py")]
 
 
 def cargar():

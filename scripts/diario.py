@@ -30,14 +30,13 @@ from urllib.parse import urlsplit
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import ofertas  # noqa: E402
-from config import CONFIG, agregar_filtros, argumentos_de_filtro, cargar_env  # noqa: E402
+from config import CONFIG, RAIZ, agregar_filtros, argumentos_de_filtro, cargar_env, comando_script  # noqa: E402
 
-RAIZ = pathlib.Path(__file__).resolve().parent.parent
 POSTULACIONES = RAIZ / "postulaciones"
 CV = {k: RAIZ / v for k, v in CONFIG["cv"].items()}
 PERFIL = CONFIG["perfil"]
 AJUSTE = CONFIG["ajuste"]
-STACK = re.compile(rf"\b({AJUSTE['stack']})\b", re.I)
+STACK = re.compile(rf"(?<!\w)({AJUSTE['stack']})(?!\w)", re.I)
 ES = re.compile(r"\b(de|la|el|los|las|que|para|con|buscamos|experiencia|conocimientos|requisitos|postul|sueldo)\b", re.I)
 EN = re.compile(r"\b(the|and|you|we|with|experience|requirements|looking|apply|team|role)\b", re.I)
 MAIL_NO = re.compile(r"^(no-?reply|donotreply|do-not-reply|privacy|legal|abuse|postmaster|webmaster|unsubscribe|news)@", re.I)
@@ -103,7 +102,7 @@ def enviar(mail, usuario, clave):
 
 
 def buscar(detalle=False, extra=()):
-    comando = [sys.executable, str(RAIZ / "scripts" / "buscar.py")] + (["--detalle"] if detalle else []) + list(extra)
+    comando = comando_script("buscar") + (["--detalle"] if detalle else []) + list(extra)
     if detalle:
         salida = subprocess.run(comando, text=True, encoding="utf-8")
     else:
@@ -113,6 +112,7 @@ def buscar(detalle=False, extra=()):
                 print(linea)
         if salida.returncode != 0:
             print(salida.stderr[-1500:])
+    salida.check_returncode()
     ruta = RAIZ / "candidatos.json"
     return ofertas.json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else []
 
@@ -134,7 +134,11 @@ def main():
     cargar_env()
     hoy = dt.date.today().isoformat()
     carpeta = POSTULACIONES / hoy
-    candidatos = [] if args.sin_buscar else buscar(args.detalle, argumentos_de_filtro(args))
+    try:
+        candidatos = [] if args.sin_buscar else buscar(args.detalle, argumentos_de_filtro(args))
+    except subprocess.CalledProcessError as error:
+        print(f"La búsqueda falló (código {error.returncode}).", file=sys.stderr)
+        return error.returncode
     print(f"Candidatas de buscar.py: {len(candidatos)}")
 
     filas = ofertas.leer(ofertas.CSV_DEFECTO)
@@ -214,7 +218,8 @@ def main():
 
 
 def autocomprobacion():
-    assert ajuste_de("React TypeScript Node.js NestJS PostgreSQL Docker") == "alto"
+    # Mezcla de stacks para que valga con la config de ejemplo y con una personalizada (Java/.NET).
+    assert ajuste_de("React TypeScript Node.js NestJS Java Spring Boot JPA C# .NET PostgreSQL Docker") == "alto"
     assert ajuste_de("Buscamos vendedor con auto propio") == "bajo"
     assert idioma_de("Buscamos desarrollador con experiencia en Node") == "es"
     assert idioma_de("We are looking for a developer to join the team") == "en"

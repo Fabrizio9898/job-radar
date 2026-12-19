@@ -20,6 +20,7 @@ Programador de tareas de Windows (o GitHub Actions si tu PC está apagada).
 | País y región | `config.json` → `pais`, `lugar_si`, `lugar_no` |
 | Años de experiencia (mín. y máx.), antigüedad del aviso y palabras clave | `config.json` → `filtros`, o al correr: `--palabras backend --dias 7` |
 | Tu stack, tus proyectos, tus textos | `config.json` → `ajuste`, `agente`, `mail` |
+| Todo lo anterior, con formularios | `./run-gui.sh` o `run-gui.bat` (ver [Interfaz gráfica](#interfaz-gráfica)) |
 
 ![Corrida en la terminal](docs/capturas/01-terminal.png)
 
@@ -35,7 +36,7 @@ Medido el 8 de diciembre de 2026 en una notebook con Windows 11, corrida complet
 | Duración | **4 min 39 s** (incluye 1 s de pausa entre pedidos) |
 | RAM pico | **26 MB** |
 | Código | **~1.000 líneas** de Python en 5 archivos (sin contar comentarios ni líneas en blanco) |
-| Dependencias | **1** (`scrapling`); el resto es la biblioteca estándar |
+| Dependencias | **1** para buscar (`scrapling`) y `ttkbootstrap` para la interfaz gráfica; el resto es la biblioteca estándar |
 | Repo | 16 archivos de código y config, 78 KB |
 | LLM / API key | **Ninguna**. Costo: $0 |
 
@@ -166,6 +167,19 @@ Después:
 
 > En macOS el mismo `instalar.sh` funciona sin el paso del cron (`--sin-tarea`) si usás
 > `launchd`, o dejá el cron del workflow de GitHub Actions.
+### Linux
+
+```bash
+./instalar.sh                  # a las 09:00, con un timer de systemd del usuario (sin sudo)
+# ./instalar.sh --hora 08:30
+# ./instalar.sh --sin-tarea    # solo instala, sin programar
+./run-diario.sh                # corrida completa, igual que la tarea
+systemctl --user list-timers jobradar-diario.timer   # próxima corrida
+```
+
+Si la PC estaba apagada a esa hora, corre apenas se prende. Para quitar la tarea:
+`systemctl --user disable --now jobradar-diario.timer`.
+En macOS: `./instalar.sh --sin-tarea` y un `cron` que ejecute `run-diario.sh`.
 
 ---
 
@@ -235,6 +249,47 @@ Copiá `.env.example` a `.env`, poné tu Gmail y una
 [clave de aplicación](https://myaccount.google.com/apppasswords), y agregá `--enviar --max 8` a
 `run-diario.bat` (`"scripts\diario.py" --enviar --max 8`). Solo envía a ofertas con ajuste alto o
 medio y nunca más de `--max` por día. Recomendado: dejarlo apagado y revisar los borradores.
+
+---
+
+## Interfaz gráfica
+
+Si preferís no editar archivos, abrí la interfaz:
+
+```bash
+./run-gui.sh                  # Linux / macOS
+```
+```powershell
+.\run-gui.bat                 # Windows (o doble clic)
+```
+
+| Pantalla | Qué hace |
+| --- | --- |
+| **Buscar ahora** | Corre la búsqueda con un botón y muestra el avance en vivo. Opcional: enviar mails, palabras clave, últimos N días |
+| **Búsquedas** | Un item por día con sus números; **Revisar** abre los mails enviados, las postulaciones, las ofertas con mail (borrador listo) y las que se aplican en el link, con **Ver oferta**, **Ir a la oferta** y **Ya me postulé** |
+| **Mi perfil** | Nombre, mail, links, CV y la cuenta de Gmail. Guarda en `config.json` y `.env` |
+| **Parámetros de búsqueda** | `config.json` en pestañas: Filtros (obligatoria), Ajuste, Agente, Proyectos y Mails. Las regex se muestran como listas de términos y se validan antes de guardar |
+| **Fuentes** | Catálogo por rubro (`catalogo_fuentes.json`: tecnología, finanzas, salud, comercio, marketing, logística, educación, turismo, videojuegos, RRHH, atención al cliente, diseño y empresas de LATAM) para tildar empresas y búsquedas, y edición directa de `fuentes.json` |
+
+Para buscar en otros rubros, además de tildar sus fuentes sumá esos puestos a «Puestos que sí» (botón
+**Sumar puestos sugeridos** en cada rubro): los filtros de ejemplo son de tecnología.
+
+### Ejecutable con doble clic
+
+```bash
+.venv/bin/pyinstaller job-radar.spec --distpath . --workpath build      # Linux
+```
+```powershell
+.venv\Scripts\pyinstaller job-radar.spec --distpath . --workpath build  # Windows
+```
+
+Deja `job-radar` (o `job-radar.exe`) en la raíz del proyecto: abrilo con doble clic. Tiene que quedar en esa carpeta,
+porque ahí lee `config.json`, `fuentes.json`, `ofertas.csv` y `postulaciones/`. Se compila en cada sistema
+(el de Linux no corre en Windows ni al revés).
+
+En Linux, si falta Tk: `sudo dnf install python3-tkinter` (Fedora) o `sudo apt install python3-tk` (Debian/Ubuntu).
+El código está en `scripts/gui/` (un módulo por pantalla); la lógica sin interfaz, en `scripts/gui/datos/`, se prueba con
+`python scripts/gui/datos/autotest.py`.
 
 ---
 

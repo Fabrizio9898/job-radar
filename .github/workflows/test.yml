@@ -28,4 +28,5 @@ jobs:
           python scripts/diario.py --test
           python scripts/agente.py --test
           python scripts/buscar.py --test
-          python -c "import json; json.load(open('fuentes.json', encoding='utf-8')); json.load(open('config.example.json', encoding='utf-8'))"
+          python scripts/gui/datos/autotest.py
+          python -c "import json; json.load(open('fuentes.json', encoding='utf-8')); json.load(open('config.example.json', encoding='utf-8')); json.load(open('catalogo_fuentes.json', encoding='utf-8'))"
