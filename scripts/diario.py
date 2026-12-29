@@ -146,9 +146,13 @@ def main():
     nuevas = []
     for c in candidatos:
         ajuste = ajuste_de(c.get("extracto", ""), c.get("puesto", ""))
+        modalidad = ofertas.normalizar_modalidad(c.get("modalidad"))
+        modalidad_fuente = c.get("modalidad_fuente")
         datos = {
             "fuente": c.get("fuente", ""), "empresa": c.get("empresa", ""), "puesto": c.get("puesto", ""),
-            "ubicacion": c.get("ubicacion", ""), "modalidad": "Remoto", "url": c.get("url", ""),
+            "ubicacion": c.get("ubicacion", ""), "modalidad": modalidad,
+            "modalidad_fuente": "" if modalidad_fuente is None else modalidad_fuente,
+            "url": c.get("url", ""),
             "ajuste": ajuste, "verificacion": "sin_verificar", "fecha_publicacion": c.get("fecha", ""),
             "notas": c.get("extracto", "")[:1500],
             "proximo_paso": "Revisar y postular" if mails_utiles(c.get("emails") or [], c.get("url", "")) else "Aplicar en el link",
